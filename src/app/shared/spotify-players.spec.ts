@@ -54,8 +54,11 @@ describe('SpotifyPlayers', () => {
     scripts()[0]!.dispatchEvent(new Event('error'));
     await expect(failed).rejects.toThrow();
     expect(scripts()).toHaveLength(0);
-    void players.load();
+    const retry = players.load();
     expect(scripts()).toHaveLength(1);
+    const api = { createController: vi.fn() } satisfies SpotifyIframeApi;
+    document.defaultView!.onSpotifyIframeApiReady!(api);
+    await expect(retry).resolves.toBe(api);
   });
 
   it('rejects when the script never becomes ready and reuses it if it arrives late', async () => {
