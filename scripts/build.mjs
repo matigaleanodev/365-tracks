@@ -50,6 +50,19 @@ function spotifyPlaylists(value = '{}') {
   );
 }
 
+function spotifyPlaylistPlayers(value, playlists) {
+  if (
+    !Array.isArray(value) ||
+    new Set(value).size !== value.length ||
+    value.some((year) => typeof year !== 'string' || !Object.hasOwn(playlists, year))
+  ) {
+    throw new Error(
+      'spotifyPlaylistPlayers must list distinct year strings (e.g. "2027") already present in spotifyPlaylists.',
+    );
+  }
+  return value;
+}
+
 function siteUrl(value, workspace) {
   const url = typeof value === 'string' && URL.canParse(value) ? new URL(value) : null;
   if (!url || url.protocol !== 'https:' || url.href !== `${url.origin}/` || value !== url.origin) {
@@ -80,15 +93,17 @@ function productionConfig(workspace) {
   const keys = Object.keys(config ?? {})
     .sort()
     .join(',');
-  if (keys !== 'apiBaseUrl,siteUrl,spotifyPlaylists') {
+  if (keys !== 'apiBaseUrl,siteUrl,spotifyPlaylistPlayers,spotifyPlaylists') {
     throw new Error(
-      'deploy/production.json requires only siteUrl, apiBaseUrl and spotifyPlaylists.',
+      'deploy/production.json requires only siteUrl, apiBaseUrl, spotifyPlaylists and spotifyPlaylistPlayers.',
     );
   }
   siteUrl(config.siteUrl, workspace);
+  const playlists = spotifyPlaylists(JSON.stringify(config.spotifyPlaylists));
   return {
     apiBaseUrl: apiBaseUrl(config.apiBaseUrl),
-    spotifyPlaylists: spotifyPlaylists(JSON.stringify(config.spotifyPlaylists)),
+    spotifyPlaylists: playlists,
+    spotifyPlaylistPlayers: spotifyPlaylistPlayers(config.spotifyPlaylistPlayers, playlists),
   };
 }
 
@@ -100,7 +115,11 @@ if (process.argv.length !== (check ? 3 : 2)) {
 const workspace = new URL('../', import.meta.url);
 // Valores públicos versionados: el build productivo no depende de variables del entorno.
 const config = check
-  ? { apiBaseUrl: 'https://365-tracks.invalid/api', spotifyPlaylists: {} }
+  ? {
+      apiBaseUrl: 'https://365-tracks.invalid/api',
+      spotifyPlaylists: {},
+      spotifyPlaylistPlayers: [],
+    }
   : productionConfig(workspace);
 const environment = { ...config, fixtures: false };
 const configDir = new URL('.tmp/', workspace);

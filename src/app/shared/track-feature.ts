@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { environment } from '../../environments/environment';
 import type { Track } from '../core/track';
 import { AlbumCover } from './album-cover';
+import { SpotifyListen } from './spotify-listen';
 
 const editionStart = Date.UTC(2027, 0, 1);
 const millisecondsPerDay = 86_400_000;
 
 @Component({
   selector: 'app-track-feature',
-  imports: [DatePipe, AlbumCover],
+  imports: [DatePipe, AlbumCover, SpotifyListen],
   templateUrl: './track-feature.html',
   styleUrl: './track-feature.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +23,10 @@ export class TrackFeature {
     if (!date.startsWith('2027-')) return null;
     return String((Date.parse(date) - editionStart) / millisecondsPerDay + 1).padStart(3, '0');
   });
+  /** Taken from the validated Spotify link, so the player and the link always match. */
+  protected readonly trackUri = computed(
+    () => `spotify:track:${new URL(this.track().spotifyUrl).pathname.split('/')[2]}`,
+  );
   protected readonly paragraphs = computed(() => {
     const note = this.track().description?.trim();
     return note
