@@ -20,6 +20,7 @@ import { HistoryReturn, type HistoryState } from '../core/history-return';
 import { loadState } from '../core/load-state';
 import { TracksApi } from '../core/tracks-api';
 import { AlbumCover } from '../shared/album-cover';
+import { SpotifyListen } from '../shared/spotify-listen';
 import type { Track } from '../core/track';
 
 const dateFormat = new Intl.DateTimeFormat('es-AR', { dateStyle: 'long', timeZone: 'UTC' });
@@ -31,7 +32,7 @@ const initialState: HistoryState = {
   addedCount: null,
 };
 
-function publicPlaylists(config: Readonly<Record<string, string>>) {
+function publicPlaylists(config: Readonly<Record<string, string>>, players: readonly string[]) {
   return Object.entries(config)
     .flatMap(([year, value]) => {
       if (!/^\d{4}$/.test(year) || Number(year) < 2027 || !URL.canParse(value)) return [];
@@ -44,14 +45,18 @@ function publicPlaylists(config: Readonly<Record<string, string>>) {
       ) {
         return [];
       }
-      return [{ year, href: url.origin + url.pathname }];
+      const id = url.pathname.split('/')[2]!;
+      // An empty playlist renders as a disabled black player, and no schedule guarantees a
+      // successful sync. The operator lists the year once the playlist shows its songs.
+      const listenable = players.includes(year);
+      return [{ year, id, href: url.origin + url.pathname, listenable }];
     })
     .sort((a, b) => Number(b.year) - Number(a.year));
 }
 
 @Component({
   selector: 'app-history-page',
-  imports: [RouterLink, AlbumCover, NgTemplateOutlet],
+  imports: [RouterLink, AlbumCover, NgTemplateOutlet, SpotifyListen],
   templateUrl: './history-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -76,7 +81,7 @@ export class HistoryPage {
   private readonly requests = new Subject<string | null>();
   protected readonly playlists = environment.fixtures
     ? []
-    : publicPlaylists(environment.spotifyPlaylists);
+    : publicPlaylists(environment.spotifyPlaylists, environment.spotifyPlaylistPlayers);
   private readonly queryParams = toSignal(this.route.queryParams, { requireSync: true });
   protected readonly playlistHref = computed(() =>
     this.router.serializeUrl(

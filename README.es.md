@@ -40,13 +40,15 @@ npm run build:check
 
 ## Arquitectura
 
-Angular 22 standalone, TypeScript strict, SCSS, rutas lazy con Angular Router y HttpClient. Signals readonly exponen el estado de las vistas; computed deriva valores. RxJS combina cambios de ruta y reintentos, cancela solicitudes HTTP obsoletas y convierte respuestas a signals readonly. Componentes con OnPush e inject(). Sin librería de componentes, SSR, reproductor ni SDK de servicios externos.
+Angular 22 standalone, TypeScript strict, SCSS, rutas lazy con Angular Router y HttpClient. Signals readonly exponen el estado de las vistas; computed deriva valores. RxJS combina cambios de ruta y reintentos, cancela solicitudes HTTP obsoletas y convierte respuestas a signals readonly. Componentes con OnPush e inject(). Sin librería de componentes, SSR ni reproductor propio. El único script de terceros es el iFrame API oficial de Spotify, cargado a pedido (ver [Reproductor de Spotify](#reproductor-de-spotify)).
 
-| Ruta            | Vista                                                   |
-| --------------- | ------------------------------------------------------- |
-| `/`             | Canción del día, carga, error y ausencia de publicación |
-| `/history`      | Historial descendente con carga incremental             |
-| `/tracks/:date` | Canción de una fecha o estado sin publicación           |
+| Ruta                      | Vista                                                   |
+| ------------------------- | ------------------------------------------------------- |
+| `/`                       | Canción del día, carga, error y ausencia de publicación |
+| `/history`                | Historial descendente con carga incremental             |
+| `/tracks/:date`           | Canción de una fecha o estado sin publicación           |
+| `/privacidad`, `/privacy` | Política de privacidad en español e inglés              |
+| `/terminos`, `/terms`     | Términos de uso en español e inglés                     |
 
 `src/app/core` contiene el contrato tipado y la validación de respuestas; `pages`, las vistas enrutadas; `shared`, la portada y la presentación completa de una canción. `src/app/dev` y `dev-assets` contienen fixtures locales. El selector de tema sigue al sistema por defecto y guarda una elección explícita de Claro u Oscuro. Las fechas sin hora se presentan en UTC para evitar mostrar el día anterior en zonas negativas. El backend determina el día de publicación compartido.
 
@@ -67,9 +69,15 @@ Antes del 2027-01-01 en el calendario local del visitante, el inicio muestra el 
 
 El reloj del visitante programa estas consultas. Si está atrasado, la actualización puede demorarse lo que dure el desfase. Para sincronizarla con precisión, la API tendría que exponer su reloj o el instante de la próxima publicación tanto en respuestas exitosas como en `TRACK_NOT_FOUND`. JavaScript solo puede leer el encabezado HTTP `Date` de otro origen si CORS lo expone explícitamente.
 
+## Reproductor de Spotify
+
+Hoy, cada edición y cada playlist anual ofrecen «Escuchar acá», que abre el embed oficial de Spotify dentro de Daywave. `SpotifyListen` (`src/app/shared/spotify-listen.ts`) muestra el botón y el reproductor; `SpotifyPlayers` (`src/app/shared/spotify-players.ts`) agrega `https://open.spotify.com/embed/iframe-api/v1` una sola vez, en la primera apertura, crea un controlador por reproductor, pausa los demás cuando uno empieza y destruye cada reproductor al cerrarlo o al salir de su vista. No se pide nada a Spotify hasta que alguien abre un reproductor, y nada se reproduce solo. Si el script no carga en 15 s o el embed no queda listo en 20 s, el reproductor muestra un error con el enlace a Spotify. Los enlaces «Escuchar en Spotify» y de las playlists se mantienen siempre.
+
+El reproductor de la canción usa el ID de la `spotifyUrl` validada, así que el reproductor y el enlace siempre coinciden, y solo se aceptan URIs `spotify:track:` o `spotify:playlist:` con IDs de 22 caracteres. Una playlist vacía se ve como un reproductor negro deshabilitado y ningún horario garantiza que la sincronización salga bien, así que las playlists anuales ofrecen el reproductor solo para los años listados en `spotifyPlaylistPlayers` (ver Archivo de Spotify). Ese script corre con los privilegios de la página y no admite Subresource Integrity, porque Spotify no lo versiona; el riesgo se acepta porque Daywave no tiene cuentas, sesiones ni datos personales guardados. La duración de la reproducción depende de Spotify: sin sesión de Spotify se escuchan muestras de unos 30 segundos. Spotify usa cookies propias y de terceros cuando se abre un reproductor, como se indica debajo de él con un enlace a la política de privacidad (`/privacidad`, `/privacy`, `src/app/pages/privacy-page.ts`). Los Widget Terms de Spotify también piden términos de uso (`/terminos`, `/terms`, `src/app/pages/terms-page.ts`); las dos páginas comparten `legal-page.scss`, se enlazan desde el colofón y usan `daywave@matiasgaleano.dev` como contacto. Actualizá la política de privacidad cada vez que Daywave trate datos nuevos o sume un servicio externo. Las cabeceras actuales no restringen frames ni scripts; una CSP futura debe permitir `https://open.spotify.com` en `script-src` y `frame-src`. El modo fixtures oculta el reproductor. La reproducción completa se verificó con una sesión Premium en Chrome. Pendientes de validación, no bloqueantes: Safari, iOS y una sesión Spotify Free. Limitación externa conocida: el embed registra un error interno de Spotify en la consola («Invalid call to sendMetric before initSemanticMetrics») que no viene de Daywave y no afecta la reproducción. [Spotify Embeds](https://developer.spotify.com/documentation/embeds) · [iFrame API](https://developer.spotify.com/documentation/embeds/references/iframe-api)
+
 ## Archivo en Spotify
 
-`spotifyPlaylists` de [`deploy/production.json`](deploy/production.json) asocia años desde `2027` con URLs públicas `https://open.spotify.com/playlist/`. Agregá cada playlist cuando sea pública. Historial muestra los enlaces en otra pestaña, del año más reciente al más antiguo, y oculta la sección si el objeto está vacío. El modo fixtures siempre la oculta.
+`spotifyPlaylists` de [`deploy/production.json`](deploy/production.json) asocia años desde `2027` con URLs públicas `https://open.spotify.com/playlist/`. Agregá cada playlist cuando sea pública. `spotifyPlaylistPlayers` lista los años cuya playlist también ofrece «Escuchar acá»: agregá un año solo cuando su playlist ya muestre canciones en Spotify y desplegá el frontend. Para 2027: el 2 de enero, después de la primera sincronización diaria (12:30 UTC), abrí «Daywave 2027» en Spotify, confirmá que muestra la canción del 1 de enero, agregá `"2027"` y desplegá. Hasta entonces Historial muestra solo el enlace a la playlist. El build rechaza años que no estén en `spotifyPlaylists`. Historial muestra los enlaces en otra pestaña, del año más reciente al más antiguo, y oculta la sección si el objeto está vacío. El modo fixtures siempre la oculta.
 
 La playlist se actualiza fuera de Angular. Una canción puede aparecer en el historial de la app antes de que se agregue a Spotify, porque la playlist espera a que la fecha de publicación termine en todas las zonas horarias. La canción del día tiene su propio enlace a Spotify. El acceso a la playlist y su sincronización no requieren un endpoint público nuevo.
 

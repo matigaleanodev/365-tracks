@@ -1,1 +1,6 @@
-export const environment = { apiBaseUrl: '/api', fixtures: true, spotifyPlaylists: {} } as const;
+export const environment = {
+  apiBaseUrl: '/api',
+  fixtures: true,
+  spotifyPlaylists: {},
+  spotifyPlaylistPlayers: [] as readonly string[],
+} as const;

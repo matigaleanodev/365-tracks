@@ -94,6 +94,18 @@ main {
   line-height: 1.5;
 }
 
+.site-footer a {
+  display: inline-block;
+  padding-block: 0.6rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
 :host:has(main h1):not(:has(.edition-loading)) .site-footer {
   visibility: visible;
 }
