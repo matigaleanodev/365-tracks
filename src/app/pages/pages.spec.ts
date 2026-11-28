@@ -744,6 +744,64 @@ describe('Public pages', () => {
     ).toBe(sampleTrack.spotifyUrl);
   });
 
+  it('offers the official Spotify player on demand in today and in each edition', async () => {
+    const script = () =>
+      document.head.querySelector('script[src="https://open.spotify.com/embed/iframe-api/v1"]');
+    const listen = () =>
+      harness.routeNativeElement?.querySelector<HTMLButtonElement>('app-spotify-listen button');
+
+    await harness.navigateByUrl('/');
+    http.expectOne((req) => req.url.endsWith('/today')).flush({ data: sampleTrack });
+    harness.detectChanges();
+    expect(listen()?.textContent).toContain('Escuchar acá');
+    expect(listen()?.getAttribute('aria-expanded')).toBe('false');
+    expect(harness.routeNativeElement?.querySelector('iframe')).toBeNull();
+    expect(script()).toBeNull();
+    expect(
+      harness.routeNativeElement?.querySelector('a[target="_blank"]')?.getAttribute('href'),
+    ).toBe(sampleTrack.spotifyUrl);
+
+    await harness.navigateByUrl('/tracks/2027-01-01');
+    http.expectOne((req) => req.url.endsWith('/tracks/2027-01-01')).flush({ data: sampleTrack });
+    harness.detectChanges();
+    expect(listen()?.getAttribute('aria-label')).toBe(
+      `Escuchar acá: ${sampleTrack.title}, de ${sampleTrack.artist}`,
+    );
+    expect(script()).toBeNull();
+  });
+
+  it('offers the annual playlist player only for years the operator verified', async () => {
+    const url = 'https://open.spotify.com/playlist/0123456789abcdefghijkl';
+    const nextUrl = 'https://open.spotify.com/playlist/abcdefghijkl0123456789';
+    Object.assign(environment, {
+      spotifyPlaylists: { '2027': url, '2028': nextUrl },
+      spotifyPlaylistPlayers: [],
+    });
+    const players = () =>
+      Array.from(
+        harness.routeNativeElement?.querySelectorAll(
+          '.history-playlists app-spotify-listen button',
+        ) ?? [],
+        (button) => button.getAttribute('aria-label'),
+      );
+
+    await harness.navigateByUrl('/history');
+    historyRequest().flush(historyBody([sampleTrack]));
+    harness.detectChanges();
+    expect(players()).toEqual([]);
+    expect(
+      harness.routeNativeElement?.querySelector('.history-playlists a')?.getAttribute('href'),
+    ).toBe(nextUrl);
+
+    Object.assign(environment, { spotifyPlaylistPlayers: ['2027'] });
+    await harness.navigateByUrl('/');
+    http.expectOne((req) => req.url.endsWith('/today')).flush({ data: sampleTrack });
+    await harness.navigateByUrl('/history');
+    historyRequest().flush(historyBody([sampleTrack]));
+    harness.detectChanges();
+    expect(players()).toEqual(['Escuchar acá: playlist 2027']);
+  });
+
   it('keeps external Spotify links out of fixture mode', async () => {
     Object.assign(environment, {
       fixtures: true,
@@ -760,6 +818,55 @@ describe('Public pages', () => {
     harness.detectChanges();
     expect(text()).toContain(sampleTrack.title);
     expect(harness.routeNativeElement?.querySelector('a[target="_blank"]')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('app-spotify-listen')).toBeNull();
+  });
+
+  it('serves the privacy policy in Spanish and English without API requests', async () => {
+    await harness.navigateByUrl('/privacidad');
+    const page = () => harness.routeNativeElement!;
+    expect(page().querySelector('h1')?.textContent).toContain('Política de privacidad');
+    expect(page().getAttribute('lang')).toBeNull();
+    expect(text()).toContain('365-tracks-theme');
+    expect(text()).toContain('Escuchar acá');
+    expect(
+      page().querySelector('a[href="https://www.spotify.com/legal/cookies-policy/"]'),
+    ).not.toBeNull();
+    expect(page().querySelector('a[href="/privacy"]')).not.toBeNull();
+    expect(document.title).toBe('Política de privacidad · Daywave');
+
+    await harness.navigateByUrl('/privacy');
+    expect(page().querySelector('h1')?.textContent).toContain('Privacy policy');
+    expect(page().getAttribute('lang')).toBe('en');
+    expect(page().querySelector('a[href="/privacidad"]')).not.toBeNull();
+    expect(document.title).toBe('Privacy policy · Daywave');
+    http.verify();
+  });
+
+  it('serves the terms of use in Spanish and English with the official contact address', async () => {
+    const page = () => harness.routeNativeElement!;
+    await harness.navigateByUrl('/terminos');
+    expect(page().querySelector('h1')?.textContent).toContain('Términos de uso');
+    expect(page().getAttribute('lang')).toBeNull();
+    expect(
+      page().querySelector('a[href="https://www.spotify.com/legal/end-user-agreement/"]'),
+    ).not.toBeNull();
+    expect(page().querySelector('a[href="/privacidad"]')).not.toBeNull();
+    expect(page().querySelector('a[href="mailto:daywave@matiasgaleano.dev"]')).not.toBeNull();
+    expect(document.title).toBe('Términos de uso · Daywave');
+    await vi.waitFor(() => expect(document.activeElement).toBe(page().querySelector('h1')));
+
+    await harness.navigateByUrl('/terms');
+    expect(page().querySelector('h1')?.textContent).toContain('Terms of use');
+    expect(page().getAttribute('lang')).toBe('en');
+    expect(page().querySelector('a[href="/terminos"]')).not.toBeNull();
+    expect(page().querySelector('a[href="/privacy"]')).not.toBeNull();
+    expect(document.title).toBe('Terms of use · Daywave');
+
+    await harness.navigateByUrl('/privacidad');
+    expect(page().querySelector('a[href="mailto:daywave@matiasgaleano.dev"]')).not.toBeNull();
+    expect(page().querySelector('a[href^="https://github.com"]')).toBeNull();
+    expect(page().querySelector('a[href="/terminos"]')).not.toBeNull();
+    http.verify();
   });
 
   it('cancels a pending history page on navigation and starts over on return', async () => {

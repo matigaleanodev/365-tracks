@@ -8,4 +8,20 @@
     <loc>https://daywave.matiasgaleano.dev/history</loc>
     <changefreq>daily</changefreq>
   </url>
+  <url>
+    <loc>https://daywave.matiasgaleano.dev/privacidad</loc>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://daywave.matiasgaleano.dev/privacy</loc>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://daywave.matiasgaleano.dev/terminos</loc>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://daywave.matiasgaleano.dev/terms</loc>
+    <changefreq>yearly</changefreq>
+  </url>
 </urlset>

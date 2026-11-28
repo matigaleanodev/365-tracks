@@ -169,7 +169,7 @@
       </h2>
       <ul class="m-0 list-none p-0" role="list">
         @for (playlist of playlists; track playlist.year) {
-          <li>
+          <li class="flex flex-wrap items-center gap-x-4">
             <a
               class="edition-link inline-flex min-h-11 items-center gap-2 underline underline-offset-[.2em]"
               [href]="playlist.href"
@@ -192,6 +192,15 @@
               </svg>
               <span class="sr-only"> (se abre en otra pestaña)</span>
             </a>
+            @if (playlist.listenable) {
+              <app-spotify-listen
+                appearance="link"
+                [uri]="'spotify:playlist:' + playlist.id"
+                [subject]="'playlist ' + playlist.year"
+                [url]="playlist.href"
+                [height]="352"
+              />
+            }
           </li>
         }
       </ul>

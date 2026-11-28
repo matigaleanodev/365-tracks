@@ -1,0 +1,35 @@
+// Shared by the privacy policy and the terms of use.
+:host {
+  display: block;
+}
+.legal-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+h2 {
+  margin: 2rem 0 0.5rem;
+  font: 550 clamp(1.4rem, 3vw, 1.9rem) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+p,
+ul {
+  max-width: 65ch;
+  margin: 0.75rem 0 0;
+  font-size: 1.065rem;
+  line-height: 1.54;
+  overflow-wrap: anywhere;
+}
+ul {
+  padding-inline-start: 1.25rem;
+}
+li + li {
+  margin-top: 0.5rem;
+}
+code {
+  font-size: 0.9375em;
+}
+a {
+  text-underline-offset: 0.2em;
+}
