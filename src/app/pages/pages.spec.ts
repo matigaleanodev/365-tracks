@@ -538,6 +538,17 @@ describe('Public pages', () => {
     expect(document.activeElement).toBe(harness.routeNativeElement?.querySelector('h1'));
   });
 
+  it('keeps the dated edition in Spanish when the share card has an English note', async () => {
+    const descriptionEn = 'We chose this track for the calm of its opening guitar.';
+    await harness.navigateByUrl(`/tracks/${sampleTrackWithEditorial.date}`);
+    http
+      .expectOne((req) => req.url.endsWith(`/${sampleTrackWithEditorial.date}`))
+      .flush({ data: { ...sampleTrackWithEditorial, descriptionEn } });
+    harness.detectChanges();
+    expect(text()).toContain(sampleTrackWithEditorial.description);
+    expect(text()).not.toContain(descriptionEn);
+  });
+
   it('distinguishes an invalid route date from an unpublished selection', async () => {
     await harness.navigateByUrl('/tracks/2027-02-30');
     expect(text()).toContain('La fecha no es válida');

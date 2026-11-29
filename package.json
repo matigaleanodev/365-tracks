@@ -7,7 +7,7 @@
     "build": "node scripts/build.mjs",
     "build:check": "node scripts/build.mjs --check",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test --watch=false",
+    "test": "ng test --watch=false && npm run test:worker",
     "start:fixtures": "ng serve --configuration fixtures",
     "test:watch": "ng test",
     "lint": "eslint .",
@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "verify:dist": "node scripts/verify-dist.mjs",
     "preview": "npm run build && npm run verify:dist && wrangler dev --ip 127.0.0.1",
-    "verify:site": "node scripts/verify-site.mjs"
+    "verify:site": "node scripts/verify-site.mjs",
+    "test:worker": "node --test worker/player-cards.test.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -38,6 +39,7 @@
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^31.0.0",
+    "miniflare": "5.20261113.0-beta",
     "postcss": "8.5.33",
     "prettier": "^3.8.1",
     "tailwindcss": "4.3.5",
