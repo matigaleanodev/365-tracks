@@ -6,7 +6,7 @@ Frontend público Angular standalone, TypeScript strict y SCSS. Leer también el
 - Usar inject(), OnPush, control flow moderno e inputs/outputs readonly. Miembros exclusivos de lógica privados, miembros de templates protected.
 - La selección y la fecha del día las determina 365-tracks-api. No seleccionar canciones según la fecha o zona horaria del navegador. Única excepción: el día local del navegador decide el fin del prelanzamiento (antes del 2027-01-01 local no se consulta `/tracks/today`); desde el estreno, la API define la edición y `TRACK_NOT_FOUND` es un estado de espera.
 - Mantener fixtures en src/app/dev y dev-assets; solo la configuración fixtures puede incluirlos.
-- No agregar autenticación, administración ni integraciones directas con Spotify, OpenAI o redes sociales. Única reproducción permitida: el embed oficial de Spotify mediante su iFrame API, cargado solo cuando el visitante lo pide, sin Web API, credenciales, audio propio ni reproducción automática.
+- No agregar autenticación, administración ni integraciones directas con Spotify, OpenAI o redes sociales. Usar solo el embed oficial de Spotify. Angular carga la iFrame API cuando el visitante abre el reproductor. En el Worker, `/player/:date` sirve el iframe oficial para la Player Card de una edición publicada. Ambas superficies excluyen la Web API, credenciales, audio propio y reproducción automática.
 - Validar con npm run lint, npm run format:check, npm test y npm run build.
 - README.md y README.es.md contienen la referencia técnica en inglés y español.
 

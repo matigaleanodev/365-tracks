@@ -73,20 +73,41 @@ const variants = [
 ];
 
 const page = { status: 200, type: 'text/html', cache: revalidate };
-const routes = ['/', '/history', '/tracks/2027-01-05', '/history/', '/ruta-inexistente'];
+const edition = '/tracks/2027-01-05';
+const routes = ['/', '/history', edition, '/history/', '/ruta-inexistente'];
 for (const path of routes) {
   // Navegador y lector de enlaces sin cabeceras Sec-Fetch: los dos reciben index.html completo.
   for (const [headers, label] of variants) {
-    const response = await check(path, page, headers, label);
+    const response = await check(
+      path,
+      path === edition ? { ...page, cache: undefined } : page,
+      headers,
+      label,
+    );
     if (!response || response.status !== 200) continue;
     if (!response.body.trim()) {
       failures.push(`${path} (${label}): cuerpo vacío`);
       continue;
     }
-    for (const tag of [
-      `<meta property="og:image" content="${siteUrl}/social-card.png"`,
-      '<meta name="twitter:card" content="summary_large_image"',
-    ]) {
+    if (response.headers['content-security-policy'] !== "frame-ancestors 'none'") {
+      failures.push(`${path} (${label}): CSP sin protección de enmarcado`);
+    }
+    const player =
+      path === edition && response.body.includes('<meta name="twitter:card" content="player"');
+    const cache = player ? 'public, max-age=60' : revalidate;
+    if (response.headers['cache-control'] !== cache && path === edition) {
+      failures.push(`${path} (${label}): caché incorrecta`);
+    }
+    const tags = player
+      ? [
+          `<meta property="og:url" content="${siteUrl}${edition}"`,
+          `<meta name="twitter:player" content="${siteUrl}${edition.replace('/tracks/', '/player/')}"`,
+        ]
+      : [
+          `<meta property="og:image" content="${siteUrl}/social-card.png"`,
+          '<meta name="twitter:card" content="summary_large_image"',
+        ];
+    for (const tag of tags) {
       if (!response.body.includes(tag)) failures.push(`${path} (${label}): falta ${tag}`);
     }
   }
