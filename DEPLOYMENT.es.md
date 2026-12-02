@@ -44,13 +44,15 @@ Solo el workflow de despliegue usa credenciales, como secretos del entorno `prod
 
 ## Despliegue automático
 
-[`deploy.yml`](.github/workflows/deploy.yml) corre al integrar en `main` y, como alternativa, a mano desde `main`, sin inputs:
+[`build-and-deploy.yml`](.github/workflows/build-and-deploy.yml) corre al integrar en `main` y, como alternativa, a mano desde `main`, sin inputs:
 
 1. Instala, valida (lint, formato, tests), compila con `deploy/production.json` y verifica la distribución (`npm run verify:dist`: sin fixtures, source maps ni secretos, con los metadatos y la configuración esperados).
 2. Comprueba que la API de producción acepta el origen del sitio por CORS (`scripts/verify-api-cors.mjs`) y se detiene antes de publicar si no lo acepta.
 3. Publica con `wrangler deploy`, usando el commit como mensaje de la versión.
 4. Verifica el sitio publicado con `scripts/verify-site.mjs` (rutas profundas, 404 de archivos, tipos MIME, caché, metadatos sin JavaScript y CORS de la API para el dominio), después de esperar con `scripts/wait-site.mjs` (hasta 5 minutos para el DNS y 5 para el certificado) a que el dominio resuelva en sus servidores autoritativos y responda por HTTPS. La verificación corre una sola vez, así que un error real del sitio falla en el momento. Si la verificación falla con el sitio ya publicado, corregir la causa y volver a ejecutar el workflow: el despliegue es idempotente y `release` corre cuando la verificación pasa.
-5. El job `release` crea el tag y la release de GitHub `v<versión de package.json>` con notas generadas, si todavía no existen. La versión `0.0.0` no se publica.
+5. [`release.yml`](.github/workflows/release.yml) crea el tag `v<versión de package.json>` y la release de GitHub con las notas de `CHANGELOG.md` cuando todavía no existen. La versión `0.0.0` no se publica.
+
+Después de una release, [`sync-dev.yml`](.github/workflows/sync-dev.yml) abre el pull request de `main` hacia `dev`.
 
 [`ci.yml`](.github/workflows/ci.yml) valida cada pull request hacia `dev` y `main` sin credenciales, y en un `release/x.x.x` que `package.json` tenga esa versión: lint, formato, tests, build productivo, verificación de la distribución, `wrangler deploy --dry-run` y la preview local con `verify-site`. [`branch-policy.yml`](.github/workflows/branch-policy.yml) controla el flujo de ramas.
 

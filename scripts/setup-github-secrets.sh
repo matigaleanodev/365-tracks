@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # las comillas invertidas de los mensajes son literales
 # Prepara el entorno `production` de GitHub y carga (o rota) las credenciales de Cloudflare que usa
-# .github/workflows/deploy.yml. Interactivo e idempotente. Uso, desde WSL en la raíz del repo:
+# .github/workflows/build-and-deploy.yml. Interactivo e idempotente. Uso, desde WSL en la raíz del repo:
 #   bash scripts/setup-github-secrets.sh
 # Requisitos: gh autenticado con permiso de administración del repositorio.
 # Los valores se piden sin eco y viajan a `gh` por stdin: no quedan en el historial, en la línea de

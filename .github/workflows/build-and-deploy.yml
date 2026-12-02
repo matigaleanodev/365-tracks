@@ -1,0 +1,106 @@
+name: build and deploy
+
+# Al integrar release/X.Y.Z en main: valida, compila, publica en Cloudflare Workers, verifica el
+# sitio y recién entonces crea la release. El entorno `production` limita las credenciales a `main`
+# y no tiene revisores: el merge autorizado es la aprobación. La ejecución manual solo reintenta.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: build-and-deploy
+  cancel-in-progress: false
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+  WRANGLER_SEND_METRICS: 'false'
+  SITE_URL: https://daywave.matiasgaleano.dev
+
+jobs:
+  validate:
+    if: github.repository == 'matigaleanodev/365-tracks' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: npm run verify:dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist/365-tracks/browser
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: ${{ env.SITE_URL }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist/365-tracks/browser
+      - name: Verificar que la API acepta el origen del sitio
+        run: node scripts/verify-api-cors.mjs
+      - name: Publicar en Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]] ||
+            { echo 'Faltan los secretos del entorno production (ver DEPLOYMENT.md).'; exit 1; }
+          npx wrangler deploy --message "${GITHUB_SHA::12}"
+      - name: Esperar el DNS y el certificado del dominio
+        run: |
+          set -euo pipefail
+          # El primer despliegue crea el registro y el certificado del dominio propio. La espera
+          # consulta los servidores autoritativos y no el resolvedor del runner; se vacía su caché
+          # por si algo ya cacheó un NXDOMAIN (dura unos 30 min, el mínimo del SOA de la zona).
+          node scripts/wait-site.mjs dns "$SITE_URL" 300
+          sudo resolvectl flush-caches
+          node scripts/wait-site.mjs https "$SITE_URL" 300
+      - name: Verificar el sitio publicado
+        run: node scripts/verify-site.mjs "$SITE_URL"
+
+  release:
+    needs: deploy
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/release.yml
+    with:
+      validated: true
