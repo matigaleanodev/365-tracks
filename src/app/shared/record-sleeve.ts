@@ -1,0 +1,62 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { VinylRecord } from './vinyl-record';
+
+/**
+ * The edition's cover as a sleeve (projected, with the `edition-jacket` class) and its record
+ * peeking out to the right. The record is decoration: it turns while `playing` and is not a control.
+ */
+@Component({
+  selector: 'app-record-sleeve',
+  imports: [VinylRecord],
+  host: { '[class.playing]': 'playing()' },
+  template: `<span class="record" aria-hidden="true">
+      <app-vinyl-record [label]="label()" [number]="number()" />
+    </span>
+    <ng-content />`,
+  styles: `
+    .record {
+      position: absolute;
+      top: 3%;
+      right: calc(-1 * var(--bleed));
+      height: 94%;
+      aspect-ratio: 1;
+      /* Clips the turning square so it never adds horizontal scroll. */
+      border-radius: 50%;
+      overflow: clip;
+      /* At rest it stays slightly tucked in. */
+      translate: -3% 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .record {
+        animation: slide-out 900ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        transition: translate 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      :host(.playing) .record {
+        translate: 0 0;
+      }
+      /* 33⅓ rpm. Pausing keeps the angle. */
+      app-vinyl-record {
+        animation: spin 1.8s linear infinite paused;
+      }
+      :host(.playing) app-vinyl-record {
+        animation-play-state: running;
+      }
+    }
+    @keyframes slide-out {
+      from {
+        translate: -22% 0;
+      }
+    }
+    @keyframes spin {
+      to {
+        rotate: 360deg;
+      }
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RecordSleeve {
+  readonly label = input.required<string>();
+  readonly number = input.required<string>();
+  readonly playing = input(false);
+}
