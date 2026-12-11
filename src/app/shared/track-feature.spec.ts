@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { environment } from '../../environments/environment';
 import { SongPlayback } from './spotify-playback';
 import { TrackFeature } from './track-feature';
 
@@ -77,5 +78,29 @@ describe('TrackFeature record', () => {
     playback.playing.set(false);
     fixture.detectChanges();
     expect(art.classList).not.toContain('playing');
+  });
+});
+
+describe('TrackFeature Spotify attribution', () => {
+  afterEach(() => Object.assign(environment, { fixtures: false }));
+
+  it('shows the Spotify logo in its own grid row after the art, never over the artwork', () => {
+    Object.assign(environment, { fixtures: false });
+    const element = render('');
+    const logo = element.querySelector('app-spotify-attribution')!;
+    const article = element.querySelector('article')!;
+    expect(logo).toBeTruthy();
+    expect(logo.classList).toContain('edition-attribution');
+    expect(article.classList).toContain('edition-with-attribution');
+    expect(logo.parentElement).toBe(article);
+    expect(element.querySelector('app-record-sleeve')?.contains(logo)).toBe(false);
+    expect(element.querySelector('app-record-sleeve')?.nextElementSibling).toBe(logo);
+  });
+
+  it('omits it from the fictitious fixtures, which carry no Spotify content', () => {
+    Object.assign(environment, { fixtures: true });
+    const element = render('');
+    expect(element.querySelector('app-spotify-attribution')).toBeNull();
+    expect(element.querySelector('article')?.classList).not.toContain('edition-with-attribution');
   });
 });

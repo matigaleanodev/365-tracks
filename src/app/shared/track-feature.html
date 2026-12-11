@@ -1,5 +1,9 @@
 @let song = track();
-<article class="edition-rule edition-feature" aria-labelledby="track-title">
+<article
+  class="edition-rule edition-feature"
+  [class.edition-with-attribution]="!fixtures"
+  aria-labelledby="track-title"
+>
   <div class="edition-copy">
     <div class="masthead">
       @if (folio(); as number) {
@@ -81,6 +85,9 @@
       [editionLabel]="coverNumber"
     />
   </app-record-sleeve>
+  @if (!fixtures) {
+    <app-spotify-attribution class="edition-attribution enter-fade [--enter-delay:320ms]" />
+  }
   @if (paragraphs().length) {
     <section
       class="editorial-note min-w-0 max-w-[57ch] border-t border-edition-line pt-4"

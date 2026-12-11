@@ -21,6 +21,8 @@
   --color-primary-pressed: var(--primary-pressed);
   --radius-control: var(--control-radius);
   --radius-art: var(--art-radius);
+  --radius-cover: var(--cover-radius);
+  --radius-thumb: var(--thumb-radius);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -95,6 +97,9 @@
   --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, sans-serif;
   --art-radius: 0.125rem;
+  /* Spotify artwork: 4 px on small and medium screens, 8 px on large ones. Thumbnails stay at 4 px. */
+  --cover-radius: 0.25rem;
+  --thumb-radius: 0.25rem;
   --control-radius: 0.25rem;
   --edition-width: min(76rem, 100% - clamp(2rem, 8vw, 7rem));
   /* Motion: one curve for everything that enters; short, ease-out answers for interaction. */
@@ -105,6 +110,12 @@
   --motion-draw: 700ms;
   --motion-record: 900ms;
   --motion-shift: 0.5rem;
+}
+
+@media (width >= 69rem) {
+  :root {
+    --cover-radius: 0.5rem;
+  }
 }
 
 @utility edition-rule {
@@ -191,8 +202,24 @@
 }
 
 @utility edition-jacket {
-  @apply relative z-[1] rounded-art;
+  @apply relative z-[1] rounded-cover;
   width: var(--sleeve);
+}
+
+/* The Spotify attribution gets its own grid row, only when there is one, so a page without it
+   (fixtures) keeps the gap it always had. It sits under the cover on one column and under the
+   copy beside it: the cover never moves for it. */
+@utility edition-with-attribution {
+  grid-template-areas: 'copy' 'art' 'logo' 'note';
+
+  @media (width >= 36rem) {
+    grid-template-areas: 'copy art' 'logo art' 'note art';
+    grid-template-rows: auto auto 1fr;
+  }
+}
+
+@utility edition-attribution {
+  grid-area: logo;
 }
 
 @utility edition-copy {

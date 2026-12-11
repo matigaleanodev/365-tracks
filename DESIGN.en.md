@@ -24,7 +24,7 @@ Cover and text are the content. Decoration supports them without covering them, 
 
 The light label uses a mid violet because the `#413474` accent barely contrasts with the body. Without tokens, for example inside `<img>`, the SVG falls back to the light palette.
 
-In the header the mark sits in a 0.9 em box with a 0.2 em gap before the wordmark. Below an 18 px font size, use the mark or favicon alone. The tagline is not part of the logo: it goes in a separate composition, such as the social card or the prelaunch screen. The logo has no animation or effects. An edition's decorative vinyl is a different element: it shares the brand colors and moves according to the [Motion](#motion-and-microinteractions) criteria.
+In the header the mark sits in a 0.9 em box with a 0.2 em gap before the wordmark. Below an 18 px font size, use the mark or favicon alone. The tagline is not part of the logo: it goes in a separate composition, such as the social card or the prelaunch screen. The logo has no animation or effects. An edition's decorative vinyl is a different element: it shares the brand colors and moves according to the [Motion](#motion-and-microinteractions) criteria. At 320 px the gap between the wordmark, the navigation and the theme control closes from 0.75 rem to 0.375 rem so they stay on one row; from 340 px nothing changes.
 
 `public/favicon.svg` is the optical simplification for tabs. On a 32 viewBox it keeps the body (r 16, edge to edge), the label (r 6.5) and an r 2 hole, which still reads at 3:1 at 16 px. It shows two grooves at 32 px and none at 16 px. Under `prefers-color-scheme: dark` it switches to the dark palette and adds a pixel-aligned groove-colored rim (1 px at both 32 and 16 px), because the dark body almost disappears on dark browser tabs.
 
@@ -67,7 +67,7 @@ Newsreader uses weights 520–550 for editorial titles and headings. Short title
 
 ## Layout and interaction
 
-Use the 4/8/12/16/20/24/32/40/48/64 px rhythm, 76 rem shell, 60 rem archive, 2 px artwork corners, 4 px control corners and no default shadows. Below 36 rem use one column. From 36 rem the copy and art occupy parallel columns, with the note below the copy. The cover has the same geometry in loading and published states, with and without a note. At 69 rem the artwork column widens. Art is capped at 22 rem below 46 rem and 32 rem from that breakpoint, reserves a square, preserves the original image through contain and uses high priority only for the feature. A missing or failed feature cover uses an edition-and-album sleeve with a visible and accessible unavailable label. Small fallbacks use a neutral mark.
+Use the 4/8/12/16/20/24/32/40/48/64 px rhythm, 76 rem shell, 60 rem archive, 4 px corners for Spotify artwork (8 px from 69 rem, Spotify's rule) and thumbnails, 2 px for the rest of our own art, 4 px control corners and no default shadows. Below 36 rem use one column. From 36 rem the copy and art occupy parallel columns, with the note below the copy. The cover has the same geometry in loading and published states, with and without a note. At 69 rem the artwork column widens. Art is capped at 22 rem below 46 rem and 32 rem from that breakpoint, reserves a square, preserves the original image through contain and uses high priority only for the feature. A missing or failed feature cover uses an edition-and-album sleeve with a visible and accessible unavailable label. Small fallbacks use a neutral mark.
 
 Editorial rules use `edition-line`: a 5 px double rule opens each view, 1 px closes the masthead and opens the note, 2 px opens each archive month and prelaunch closes with 3 px. Neutral 1 px separators use `rule`.
 
@@ -78,7 +78,7 @@ Use a consistent 24-unit stroke icon grid, 18 px icons, 44 px targets, 2 px focu
 - The cover is shown whole, square and never recolored, and nothing overlaps it. The vinyl always stays behind.
 - Sleeve: the cover takes 90% of the art column below 36 rem, 84% from 36 to 69 rem and 80% from 69 rem. The record uses the rest and may bleed into the page margin by up to `clamp(0.6rem, 2.4vw, 2rem)`, always less than the margin and without horizontal scroll. The art box is as tall as the sleeve; the record takes 94% of that height, centered, and rests 3% tucked in.
 - Vinyl: the mark's geometry and colors (`--brand-record`, `--brand-groove`, `--brand-label`), a label with folio and date, and the line «DAYWAVE · ONE DAY. ONE SONG. ONE WORLD.» on the rim. It is decorative: `aria-hidden`, no pointer events and no information missing from the text.
-- Prelaunch: a Daywave sleeve with the wordmark, an amber «001» and the same vinyl sliding out to the right. From 46 rem it sits beside the title (up to 21.5 rem or 43% of the column); below that width it follows the text. On entry the record rolls out once in 1.2 s and then keeps turning slowly, one turn every 12 s. The view uses no data and no cover from the first song.
+- Prelaunch: a Daywave sleeve with the wordmark, an amber «001» and the same vinyl sliding out to the right. From 46 rem it sits beside the title (up to 21.5 rem or 43% of the column); below that width it follows the text. On entry the record rolls out once in 1.2 s, turns slowly and slows to a stop: automatic motion ends 4.45 s after the view loads and the record stays still (WCAG 2.2.2, no pause control). The view uses no data and no cover from the first song.
 - Archive: a small record peeks from behind the thumbnail.
 - Loading, available cover and missing cover share one geometry.
 
@@ -94,12 +94,14 @@ Motion supports the idea of putting a record on and is never needed to understan
 - Loading, error, unpublished and history views have no entrances.
 - Microinteractions: only on the Spotify actions and the history rows, 160–220 ms ease-out, the same on hover and keyboard focus. Color feedback takes 150 ms. Hover is limited to devices whose pointer supports it: on touch, rows stay at rest.
 - Spotify actions: on links that open Spotify the arrow shifts 2 px diagonally; on «Escuchar acá» the icon grows to 1.15. Pressing moves the control down 1 px.
-- History: the 2.3 rem vinyl peeks 0.2 rem from behind the thumbnail; on hover and focus it comes out to 0.45 rem, short of the text, and turns 120° (600 ms). The chevron advances 3 px. The day does not move and the row keeps its size.
+- History: the 2.3 rem vinyl peeks 0.2 rem from behind the thumbnail; on hover and focus it comes out to 0.45 rem, short of the text, and turns 120° (600 ms). The chevron advances 3 px. The day does not move and the row keeps its size. On dark the record gets a 1 px ring in `night-rule` so it reads against the background.
 - Edition rotation: the vinyl slides fully out and spins at 33⅓ rpm (1.8 s per turn) only while the track player reports playback. Pausing keeps the angle.
 - "Playing" requires a `playback_update` from that song's embed, with origin `https://open.spotify.com` and sent by its own iframe, not paused, not buffering and with the position before the end. When in doubt the record stays still: 2.5 s without messages (the embed reports about once per second), hidden tab, closed or failed player, edition change or leaving the view. Messages are only read; no command is sent to the player. Playlists move no record.
 - Reduced motion (`prefers-reduced-motion: reduce`): no entrances, rotation or movement; state changes are instant and equally clear. The edition and prelaunch records stay still at their resting position.
 - Performance and stability: text and cover are visible from first paint, no layout-affecting properties are animated, no content shift or overflow (the spinning record is clipped to a circle), no scroll-driven effects, glow, parallax or shimmer. Skeletons are static.
 - The Spotify player is never animated, recolored, cropped or overlaid.
+- Spotify attribution: the official full logo, unaltered and monochrome (black on light, white on dark), 5.5 rem wide (over 70 px) with half the icon's height as clear space. It sits under the album on Today and the detail view and under the History list, never over artwork and never on the prelaunch screen, and has no link: «Escuchar en Spotify» is the link. Artwork is never cropped, overlaid or animated; its 1 px outline sits outside the image.
+- On mobile (below 36 rem) the player opens between the actions and the cover and pushes it down about 190 px: on short screens the record can fall out of view. This is an accepted limitation so as not to move the player or the composition.
 
 ## Angular and Tailwind
 

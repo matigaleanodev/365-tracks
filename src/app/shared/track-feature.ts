@@ -5,6 +5,7 @@ import type { Track } from '../core/track';
 import { AlbumCover } from './album-cover';
 import { RecordSleeve } from './record-sleeve';
 import { SpotifyListen } from './spotify-listen';
+import { SpotifyAttribution } from './spotify-attribution';
 import { SongPlayback } from './spotify-playback';
 
 const editionStart = Date.UTC(2027, 0, 1);
@@ -12,7 +13,7 @@ const millisecondsPerDay = 86_400_000;
 
 @Component({
   selector: 'app-track-feature',
-  imports: [DatePipe, UpperCasePipe, AlbumCover, RecordSleeve, SpotifyListen],
+  imports: [DatePipe, UpperCasePipe, AlbumCover, RecordSleeve, SpotifyAttribution, SpotifyListen],
   providers: [SongPlayback],
   templateUrl: './track-feature.html',
   styleUrl: './track-feature.scss',
