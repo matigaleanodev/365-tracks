@@ -90,7 +90,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
     .cover-number {
       padding-block: 0.5rem;
       border-block: 1px solid var(--control-border);
-      color: var(--accent);
+      color: var(--edition-accent);
       font: 520 clamp(2.35rem, 7vw, 5.5rem) / 0.95 var(--font-display);
       letter-spacing: -0.04em;
     }

@@ -36,4 +36,11 @@ export class TrackFeature {
           .filter(Boolean)
       : [];
   });
+  /**
+   * Only a Latin letter gets a drop cap: `::first-letter` would also enlarge opening punctuation
+   * (quotes, ¿, ¡), split a number or break joined and right-to-left scripts.
+   */
+  protected readonly dropCap = computed(() =>
+    /^(?=\p{Script=Latin})\p{L}\p{M}*(?![\p{M}\p{P}])/u.test(this.paragraphs()[0] ?? ''),
+  );
 }

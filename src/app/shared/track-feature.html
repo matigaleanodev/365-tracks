@@ -1,15 +1,18 @@
 @let song = track();
 <article class="edition-rule edition-feature" aria-labelledby="track-title">
   <div class="edition-copy">
-    <div class="flex flex-wrap items-baseline gap-x-3 text-[.9375rem]/[1.3] text-muted">
+    <div class="masthead">
       @if (folio(); as number) {
-        <span class="font-bold tabular-nums text-accent" [attr.data-folio]="number"
+        <span class="edition-folio" [attr.data-folio]="number"
           ><span class="sr-only">Edición </span>{{ number }}</span
         >
       }
-      <time class="font-semibold" [attr.datetime]="song.date">
-        {{ song.date + 'T00:00:00Z' | date: 'longDate' : 'UTC' }}
-      </time>
+      <div class="dateline edition-caps">
+        <span class="block text-edition-accent">Edición diaria</span>
+        <time class="text-muted" [attr.datetime]="song.date">
+          {{ song.date + 'T00:00:00Z' | date: 'longDate' : 'UTC' }}
+        </time>
+      </div>
     </div>
     <h1
       #heading
@@ -62,8 +65,11 @@
     [editionLabel]="folio() ?? song.date.slice(0, 4)"
   />
   @if (paragraphs().length) {
-    <section class="editorial-note min-w-0 max-w-[57ch] border-t border-rule pt-4">
-      <h2>Por qué esta canción</h2>
+    <section
+      class="editorial-note min-w-0 max-w-[57ch] border-t border-edition-line pt-4"
+      [class.drop-cap]="dropCap()"
+    >
+      <h2 class="edition-caps text-edition-accent">Por qué esta canción</h2>
       @for (paragraph of paragraphs(); track $index) {
         <p dir="auto">{{ paragraph }}</p>
       }
