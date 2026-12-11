@@ -6,7 +6,7 @@ Daywave is published as a Worker with static assets at `https://daywave.matiasga
 
 ## How it is served
 
-- `npm run build` produces `dist/365-tracks/browser`, which Wrangler uploads as assets. Cloudflare serves them without running code: static asset requests are free and do not count against the free plan's requests.
+- `npm run build` produces `dist/daywave/browser`, which Wrangler uploads as assets. Cloudflare serves them without running code: static asset requests are free and do not count against the free plan's requests.
 - [`worker/index.js`](worker/index.js) only receives what the assets do not resolve. `not_found_handling` is not set, so every request that matches no asset reaches it, browser navigations included, and follows the same rules: extensionless Angular routes (`/history`, `/tracks/YYYY-MM-DD`) get `index.html` with status 200, for browsers, link previewers and crawlers alike, including reloads; missing files, such as a chunk from a previous version, get an uncached 404, even when opened from the address bar. A missing chunk is never stored as HTML with immutable caching. It is stateless. Requests that reach it, such as opening `/history` directly, count against the Workers plan (the free plan includes 100,000 a day); the home page, assets and in-app navigation do not. If the daily limit is used up, direct loads of deep links fail until the next day, while the home page and assets keep working.
 - On `/tracks/YYYY-MM-DD`, the Worker looks up the edition in the public API using UTC. When the edition is published and includes `descriptionEn`, the Worker rewrites only the social metadata in the Angular HTML. The X Player Card uses the song title, artist, year, English note and album artwork, with the generic image as a fallback when artwork is unavailable. The site keeps displaying the Spanish note. Unpublished dates, missing English notes and API failures fall back to generic metadata.
 - `/player/YYYY-MM-DD` serves the official Spotify iframe for a published edition. The card declares it at 1280 × 800. Only this page allows framing by X or Twitter through its CSP, and the iframe does not start playback automatically. Successful dynamic responses are cached for 60 seconds.
@@ -20,7 +20,7 @@ Daywave is published as a Worker with static assets at `https://daywave.matiasga
 | Key                | Use                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `siteUrl`          | Public origin. The build checks that it matches `wrangler.jsonc`, the Open Graph image in `src/index.html`, `robots.txt` and `sitemap.xml`. |
-| `apiBaseUrl`       | HTTPS URL of the `365-tracks-api` `ApiUrl` output, ending in `/api`.                                                                        |
+| `apiBaseUrl`       | HTTPS URL of the `daywave-api` `ApiUrl` output, ending in `/api`.                                                                           |
 | `spotifyPlaylists` | Years from 2027 and public `https://open.spotify.com/playlist/<id>` URLs. A new year is a reviewed change to this file.                     |
 
 `npm run build:check` uses an isolated validation URL and does not read this file.
@@ -78,5 +78,5 @@ The preview uses the real API. The backend must allow the browser origin through
 
 ## Backend dependencies
 
-- `corsAllowedOrigins` in `365-tracks-api` (`deploy/production.json`) must include `https://daywave.matiasgaleano.dev`, without a trailing slash.
+- `corsAllowedOrigins` in `daywave-api` (`deploy/production.json`) must include `https://daywave.matiasgaleano.dev`, without a trailing slash.
 - If the API URL changes, update `apiBaseUrl` and publish a frontend release.

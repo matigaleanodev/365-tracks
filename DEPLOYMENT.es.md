@@ -6,7 +6,7 @@ Daywave se publica como un Worker con assets estáticos en `https://daywave.mati
 
 ## Cómo se sirve
 
-- `npm run build` genera `dist/365-tracks/browser`, que Wrangler sube como assets. Cloudflare los sirve sin ejecutar código: las solicitudes a assets estáticos no tienen costo ni consumen las solicitudes del plan gratuito.
+- `npm run build` genera `dist/daywave/browser`, que Wrangler sube como assets. Cloudflare los sirve sin ejecutar código: las solicitudes a assets estáticos no tienen costo ni consumen las solicitudes del plan gratuito.
 - [`worker/index.js`](worker/index.js) solo recibe lo que los assets no resuelven. `not_found_handling` no está definido, así que le llega toda petición que no coincide con un asset, navegaciones de navegador incluidas, con las mismas reglas: las rutas de Angular sin extensión (`/history`, `/tracks/AAAA-MM-DD`) reciben `index.html` con estado 200, sean de navegadores, lectores de enlaces o buscadores, también al recargar; los archivos inexistentes, por ejemplo un chunk de una versión anterior, reciben un 404 sin caché, aunque se abran desde la barra de direcciones. Así un chunk faltante nunca queda guardado como HTML con caché inmutable. No tiene estado. Las peticiones que llegan a él, como abrir `/history` directamente, cuentan en el plan de Workers (el gratuito incluye 100.000 por día); la página de inicio, los assets y la navegación dentro de la app no. Si se agota el límite diario, la carga directa de enlaces profundos falla hasta el día siguiente, mientras la página de inicio y los assets siguen funcionando.
 - En `/tracks/AAAA-MM-DD`, el Worker consulta el detalle de la API pública en UTC. Si la edición está publicada y trae `descriptionEn`, reescribe solo los metadatos sociales en el HTML de Angular. La X Player Card usa el título, artista y año, la nota inglesa y la portada, con la imagen genérica como respaldo si falta la portada. El sitio sigue mostrando la nota en español. Ante una fecha no publicada, una nota inglesa ausente o un fallo de la API, devuelve los metadatos genéricos.
 - `/player/AAAA-MM-DD` sirve un iframe del reproductor oficial de Spotify para una edición publicada. La tarjeta lo declara en 1280 × 800. Solo esa página permite que X o Twitter la enmarquen, mediante su CSP, y el iframe no inicia la reproducción automáticamente. Las respuestas dinámicas válidas tienen una caché de 60 segundos.
@@ -20,7 +20,7 @@ Daywave se publica como un Worker con assets estáticos en `https://daywave.mati
 | Clave              | Uso                                                                                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `siteUrl`          | Origen público. El build comprueba que coincida con `wrangler.jsonc`, la imagen de Open Graph de `src/index.html`, `robots.txt` y `sitemap.xml`. |
-| `apiBaseUrl`       | URL HTTPS del output `ApiUrl` de `365-tracks-api`, con `/api` al final.                                                                          |
+| `apiBaseUrl`       | URL HTTPS del output `ApiUrl` de `daywave-api`, con `/api` al final.                                                                             |
 | `spotifyPlaylists` | Años desde 2027 y URLs públicas `https://open.spotify.com/playlist/<id>`. Un año nuevo es un cambio revisado a este archivo.                     |
 
 `npm run build:check` usa una URL de validación aislada y no lee este archivo.
@@ -78,5 +78,5 @@ La preview usa la API real. El backend debe permitir el origen del navegador por
 
 ## Dependencias del backend
 
-- `corsAllowedOrigins` de `365-tracks-api` (`deploy/production.json`) debe incluir `https://daywave.matiasgaleano.dev`, sin barra final.
+- `corsAllowedOrigins` de `daywave-api` (`deploy/production.json`) debe incluir `https://daywave.matiasgaleano.dev`, sin barra final.
 - Si cambia la URL de la API, actualizar `apiBaseUrl` y publicar un release del frontend.

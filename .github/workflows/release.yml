@@ -14,7 +14,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: 365-tracks-release
+  group: daywave-release
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
   publish:
     needs: validate
     if: >-
-      !cancelled() && github.repository == 'matigaleanodev/365-tracks' &&
+      !cancelled() && github.repository == 'matigaleanodev/daywave' &&
       github.ref == 'refs/heads/main' &&
       (needs.validate.result == 'success' || (inputs.validated && needs.validate.result == 'skipped'))
     runs-on: ubuntu-24.04
