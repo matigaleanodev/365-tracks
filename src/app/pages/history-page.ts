@@ -58,6 +58,7 @@ function publicPlaylists(config: Readonly<Record<string, string>>, players: read
   selector: 'app-history-page',
   imports: [RouterLink, AlbumCover, NgTemplateOutlet, SpotifyListen],
   templateUrl: './history-page.html',
+  styleUrl: './history-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistoryPage {

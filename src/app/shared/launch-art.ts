@@ -68,17 +68,27 @@ import { VinylRecord } from './vinyl-record';
     }
     /* Only decoration moves: the text is readable from the first paint. */
     @media (prefers-reduced-motion: no-preference) {
+      /* The sleeve settles with its folio, then the record rolls out of it. The host already uses
+         translate to center itself, so its entrance goes through transform. */
+      :host {
+        animation: settle var(--motion-enter) var(--motion-ease) backwards;
+      }
       .folio {
-        animation: rise 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        animation: rise var(--motion-enter) var(--motion-ease) backwards;
       }
       .record {
-        animation: slide-out 1200ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        animation: slide-out 1200ms 250ms var(--motion-ease) backwards;
       }
       /* Rolls out once and keeps turning slowly. */
       app-vinyl-record {
         animation:
-          roll 1200ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
+          roll 1200ms 250ms var(--motion-ease) backwards,
           turn 12s 1450ms linear infinite;
+      }
+    }
+    @keyframes settle {
+      from {
+        transform: translateY(0.75rem);
       }
     }
     @keyframes rise {

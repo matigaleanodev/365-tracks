@@ -17,3 +17,27 @@
     max-width: 9.5ch;
   }
 }
+// Prelaunch rules: the borders keep their space and their twins are drawn from the left.
+@media (prefers-reduced-motion: no-preference) {
+  .edition-launch {
+    border-block-color: transparent;
+  }
+  .edition-launch::before,
+  .edition-launch::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    transform-origin: left;
+    animation: draw-rule var(--motion-draw) var(--motion-ease) backwards;
+  }
+  .edition-launch::before {
+    top: -5px;
+    border-top: 5px double var(--edition-line);
+  }
+  .edition-launch::after {
+    bottom: -3px;
+    border-top: 3px solid var(--edition-line);
+    animation-delay: 380ms;
+  }
+}

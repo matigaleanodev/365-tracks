@@ -77,3 +77,46 @@ p:not(.edition-prose) {
 .edition-link {
   color: var(--accent);
 }
+
+// Entrances play once, when the element is created. Without them the page is already complete.
+// `enter-rise` never touches opacity: it is the one for the title and the actions.
+@keyframes enter-rise {
+  from {
+    translate: 0 var(--motion-shift);
+  }
+}
+// Supporting text starts legible, never hidden.
+@keyframes enter-fade {
+  from {
+    opacity: 0.35;
+    translate: 0 var(--motion-shift);
+  }
+}
+@keyframes draw-rule {
+  from {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter-rise {
+    animation: enter-rise var(--motion-enter) var(--motion-ease) var(--enter-delay, 0ms) backwards;
+  }
+  .enter-fade {
+    animation: enter-fade var(--motion-enter) var(--motion-ease) var(--enter-delay, 0ms) backwards;
+  }
+  // Links that leave for Spotify: the arrow leans out, the same on hover and keyboard focus.
+  .spotify-out svg {
+    transition: translate var(--motion-quick) ease-out;
+  }
+  .spotify-out:focus-visible svg {
+    translate: 2px -2px;
+  }
+  .spotify-out:active {
+    translate: 0 1px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .spotify-out:hover svg {
+    translate: 2px -2px;
+  }
+}

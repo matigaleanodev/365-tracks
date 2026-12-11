@@ -89,3 +89,23 @@ h1.long-title {
     font-size: clamp(2.25rem, 3.8vw, 3.5rem);
   }
 }
+// The two hairlines are drawn from the left, between the entrances of the text around them.
+@media (prefers-reduced-motion: no-preference) {
+  .masthead::after {
+    transform-origin: left;
+    animation: draw-rule var(--motion-draw) var(--motion-ease) 120ms backwards;
+  }
+  // The border keeps its space; a twin of it is what gets drawn.
+  .editorial-note {
+    position: relative;
+    border-top-color: transparent;
+  }
+  .editorial-note::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    border-top: 1px solid var(--edition-line);
+    transform-origin: left;
+    animation: draw-rule var(--motion-draw) var(--motion-ease) 380ms backwards;
+  }
+}

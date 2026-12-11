@@ -97,6 +97,14 @@
   --art-radius: 0.125rem;
   --control-radius: 0.25rem;
   --edition-width: min(76rem, 100% - clamp(2rem, 8vw, 7rem));
+  /* Motion: one curve for everything that enters; short, ease-out answers for interaction. */
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-quick: 160ms;
+  --motion-peek: 220ms;
+  --motion-enter: 600ms;
+  --motion-draw: 700ms;
+  --motion-record: 900ms;
+  --motion-shift: 0.5rem;
 }
 
 @utility edition-rule {

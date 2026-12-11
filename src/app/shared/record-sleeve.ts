@@ -28,8 +28,9 @@ import { VinylRecord } from './vinyl-record';
     }
     @media (prefers-reduced-motion: no-preference) {
       .record {
-        animation: slide-out 900ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-        transition: translate 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+        /* Leaves the sleeve as the actions arrive and lands with the last line of the note. */
+        animation: slide-out var(--motion-record) var(--motion-ease) 250ms backwards;
+        transition: translate var(--motion-draw) var(--motion-ease);
       }
       :host(.playing) .record {
         translate: 0 0;
