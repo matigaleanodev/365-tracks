@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md)
 
+## 1.3.0
+
+- Nueva identidad editorial en temas claro y oscuro: tipografía con serifa y sans, números de edición y una funda con su vinilo en cada edición.
+- Una página de prelanzamiento se muestra hasta la primera edición, con una breve intro animada de duración limitada que se detiene sola.
+- Animaciones de entrada y microinteracciones. El disco gira al ritmo del reproductor de Spotify integrado. Todo el movimiento se retira si la persona prefiere movimiento reducido.
+- Historial agrupado por mes, con un diseño estable mientras carga y un encabezado que se mantiene en una fila hasta 320 px.
+- Atribución de Spotify con su logo y radios de las portadas según las directrices de diseño de Spotify.
+
 ## 1.2.0
 
 - Las ediciones publicadas con una nota editorial en inglés pueden mostrar una Player Card de X con la portada del álbum y el reproductor oficial de Spotify.
