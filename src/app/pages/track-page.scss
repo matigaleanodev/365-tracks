@@ -8,7 +8,12 @@
 
 .launch-title {
   max-width: 12ch;
-  margin-block: 2rem 1rem;
+  margin-block: 1.1rem 1rem;
   font-size: clamp(2.75rem, 10vw, 7.25rem);
   text-wrap: wrap;
+}
+@media (width >= 46rem) {
+  .launch-title {
+    max-width: 9.5ch;
+  }
 }

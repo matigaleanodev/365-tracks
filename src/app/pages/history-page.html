@@ -73,7 +73,7 @@
   @for (month of months(); track month.key) {
     <section class="mt-8" [attr.aria-labelledby]="'month-' + month.key">
       <h2
-        class="m-0 flex items-baseline justify-between gap-2 border-t-2 border-accent pt-3 pb-2 font-editorial text-[clamp(1.6rem,3.6vw,2.4rem)]/none font-[520]"
+        class="m-0 flex items-baseline justify-between gap-2 border-t-2 border-edition-line pt-3 pb-2 font-editorial text-[clamp(1.6rem,3.6vw,2.4rem)]/none font-[520]"
         [id]="'month-' + month.key"
       >
         {{ month.label }}
@@ -92,7 +92,10 @@
               [routerLink]="['/tracks', track.date]"
               [info]="result"
             >
-              <time class="font-semibold text-muted tabular-nums" [attr.datetime]="track.date">
+              <time
+                class="font-editorial text-[1.45rem]/none font-[520] text-edition-accent tabular-nums"
+                [attr.datetime]="track.date"
+              >
                 <span class="sr-only">{{ dateLabel(track.date) }}</span>
                 <span aria-hidden="true">{{ track.date.slice(-2) }}</span>
               </time>

@@ -26,6 +26,8 @@
   --color-surface: var(--surface);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-edition-accent: var(--edition-accent);
+  --color-edition-line: var(--edition-line);
   --color-on-accent: var(--on-accent);
   --color-rule: var(--rule);
   --color-error: var(--error);
@@ -58,6 +60,10 @@
   --lilac-focus: #d4c2ff;
   --plum-error: #863450;
   --pink-error: #f3b1ca;
+  --amber: #8a4a0c;
+  --amber-line: #b9772f;
+  --amber-night: #f0b25e;
+  --amber-line-night: #c98d45;
   --record-graphite: #242326;
   --record-graphite-night: #39373f;
   --record-groove: #49474c;
@@ -72,6 +78,9 @@
   --muted: light-dark(var(--ink-soft), var(--night-ink-soft));
   --accent: light-dark(var(--violet), var(--lilac));
   --on-accent: light-dark(var(--white-paper), var(--night));
+  /* Amber carries the edition (folio, dates, rules). Violet stays for actions, links and focus. */
+  --edition-accent: light-dark(var(--amber), var(--amber-night));
+  --edition-line: light-dark(var(--amber-line), var(--amber-line-night));
   --primary-hover: light-dark(var(--violet-hover), var(--lilac-hover));
   --primary-pressed: light-dark(var(--violet-pressed), var(--lilac-pressed));
   --hover-surface: light-dark(var(--paper-lilac), var(--night-lilac));
@@ -91,7 +100,24 @@
 }
 
 @utility edition-rule {
-  @apply border-t-[3px] border-accent pt-3;
+  @apply pt-3;
+  border-top: 5px double var(--edition-line);
+}
+
+/* Small tracked capitals for kickers, datelines and section labels. */
+@utility edition-caps {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility edition-folio {
+  color: var(--edition-accent);
+  font: 520 clamp(4.25rem, 13vw, 8.5rem) / 0.78 var(--font-display);
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 @utility edition-title {
@@ -134,7 +160,7 @@
 }
 
 @utility edition-art {
-  @apply w-full max-w-[22rem] rounded-art;
+  @apply aspect-square w-full max-w-[22rem] rounded-art;
 
   @media (width >= 36rem) {
     justify-self: end;

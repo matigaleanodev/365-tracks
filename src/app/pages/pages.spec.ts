@@ -73,6 +73,9 @@ describe('Public pages', () => {
     harness.detectChanges();
     expect(text()).toContain('Una canción compartida cada día.');
     expect(text()).not.toContain('Cargando la canción del día');
+    const art = harness.routeNativeElement?.querySelector('app-launch-art');
+    expect(art?.getAttribute('aria-hidden')).toBe('true');
+    expect(art?.textContent).toContain('ONE DAY. ONE SONG. ONE WORLD.');
     expect(harness.routeNativeElement?.querySelector('time')?.dateTime).toBe('2027-01-01');
     expect(harness.routeNativeElement?.querySelector('a[href="/history"]')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('[data-folio]')).toBeNull();
