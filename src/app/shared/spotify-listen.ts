@@ -98,6 +98,21 @@ let nextId = 0;
       .listen-here {
         transition: background-color 150ms ease-out;
       }
+      .listen-here svg {
+        transition: scale var(--motion-quick) ease-out;
+      }
+      .listen-here:focus-visible svg {
+        scale: 1.15;
+      }
+      .listen-here:active,
+      .listen-link:active {
+        translate: 0 1px;
+      }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .listen-here:hover svg {
+        scale: 1.15;
+      }
     }
     @media (forced-colors: active) {
       .listen-here {

@@ -6,7 +6,7 @@ Daywave se publica como un Worker con assets estáticos en `https://daywave.mati
 
 ## Cómo se sirve
 
-- `npm run build` genera `dist/365-tracks/browser`, que Wrangler sube como assets. Cloudflare los sirve sin ejecutar código: las solicitudes a assets estáticos no tienen costo ni consumen las solicitudes del plan gratuito.
+- `npm run build` genera `dist/daywave/browser`, que Wrangler sube como assets. Cloudflare los sirve sin ejecutar código: las solicitudes a assets estáticos no tienen costo ni consumen las solicitudes del plan gratuito.
 - [`worker/index.js`](worker/index.js) solo recibe lo que los assets no resuelven. `not_found_handling` no está definido, así que le llega toda petición que no coincide con un asset, navegaciones de navegador incluidas, con las mismas reglas: las rutas de Angular sin extensión (`/history`, `/tracks/AAAA-MM-DD`) reciben `index.html` con estado 200, sean de navegadores, lectores de enlaces o buscadores, también al recargar; los archivos inexistentes, por ejemplo un chunk de una versión anterior, reciben un 404 sin caché, aunque se abran desde la barra de direcciones. Así un chunk faltante nunca queda guardado como HTML con caché inmutable. No tiene estado. Las peticiones que llegan a él, como abrir `/history` directamente, cuentan en el plan de Workers (el gratuito incluye 100.000 por día); la página de inicio, los assets y la navegación dentro de la app no. Si se agota el límite diario, la carga directa de enlaces profundos falla hasta el día siguiente, mientras la página de inicio y los assets siguen funcionando.
 - En `/tracks/AAAA-MM-DD`, el Worker consulta el detalle de la API pública en UTC. Si la edición está publicada y trae `descriptionEn`, reescribe solo los metadatos sociales en el HTML de Angular. La X Player Card usa el título, artista y año, la nota inglesa y la portada, con la imagen genérica como respaldo si falta la portada. El sitio sigue mostrando la nota en español. Ante una fecha no publicada, una nota inglesa ausente o un fallo de la API, devuelve los metadatos genéricos.
 - `/player/AAAA-MM-DD` sirve el iframe oficial de Spotify para una edición publicada. La página de la Player Card usa el código del generador de embeds y su CSP bloquea los scripts de la página. La tarjeta lo declara en 1280 × 800. Solo esa página permite que X o Twitter la enmarquen, mediante su CSP, y el iframe no inicia la reproducción automáticamente. Las respuestas dinámicas válidas tienen una caché de 60 segundos.
@@ -20,7 +20,7 @@ Daywave se publica como un Worker con assets estáticos en `https://daywave.mati
 | Clave              | Uso                                                                                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `siteUrl`          | Origen público. El build comprueba que coincida con `wrangler.jsonc`, la imagen de Open Graph de `src/index.html`, `robots.txt` y `sitemap.xml`. |
-| `apiBaseUrl`       | URL HTTPS del output `ApiUrl` de `365-tracks-api`, con `/api` al final.                                                                          |
+| `apiBaseUrl`       | URL HTTPS del output `ApiUrl` de `daywave-api`, con `/api` al final.                                                                             |
 | `spotifyPlaylists` | Años desde 2027 y URLs públicas `https://open.spotify.com/playlist/<id>`. Un año nuevo es un cambio revisado a este archivo.                     |
 
 `npm run build:check` usa una URL de validación aislada y no lee este archivo.
@@ -44,13 +44,15 @@ Solo el workflow de despliegue usa credenciales, como secretos del entorno `prod
 
 ## Despliegue automático
 
-[`deploy.yml`](.github/workflows/deploy.yml) corre al integrar en `main` y, como alternativa, a mano desde `main`, sin inputs:
+[`build-and-deploy.yml`](.github/workflows/build-and-deploy.yml) corre al integrar en `main` y, como alternativa, a mano desde `main`, sin inputs:
 
 1. Instala, valida (lint, formato, tests), compila con `deploy/production.json` y verifica la distribución (`npm run verify:dist`: sin fixtures, source maps ni secretos, con los metadatos y la configuración esperados).
 2. Comprueba que la API de producción acepta el origen del sitio por CORS (`scripts/verify-api-cors.mjs`) y se detiene antes de publicar si no lo acepta.
 3. Publica con `wrangler deploy`, usando el commit como mensaje de la versión.
 4. Verifica el sitio publicado con `scripts/verify-site.mjs` (rutas profundas, 404 de archivos, tipos MIME, caché, metadatos sin JavaScript y CORS de la API para el dominio), después de esperar con `scripts/wait-site.mjs` (hasta 5 minutos para el DNS y 5 para el certificado) a que el dominio resuelva en sus servidores autoritativos y responda por HTTPS. La verificación corre una sola vez, así que un error real del sitio falla en el momento. Si la verificación falla con el sitio ya publicado, corregir la causa y volver a ejecutar el workflow: el despliegue es idempotente y `release` corre cuando la verificación pasa.
-5. El job `release` crea el tag y la release de GitHub `v<versión de package.json>` con notas generadas, si todavía no existen. La versión `0.0.0` no se publica.
+5. [`release.yml`](.github/workflows/release.yml) crea el tag `v<versión de package.json>` y la release de GitHub con las notas de `CHANGELOG.md` cuando todavía no existen. La versión `0.0.0` no se publica.
+
+Después de una release, [`sync-dev.yml`](.github/workflows/sync-dev.yml) abre el pull request de `main` hacia `dev`.
 
 [`ci.yml`](.github/workflows/ci.yml) valida cada pull request hacia `dev` y `main` sin credenciales, y en un `release/x.x.x` que `package.json` tenga esa versión: lint, formato, tests, build productivo, verificación de la distribución, `wrangler deploy --dry-run` y la preview local con `verify-site`. [`branch-policy.yml`](.github/workflows/branch-policy.yml) controla el flujo de ramas.
 
@@ -76,5 +78,5 @@ La preview usa la API real. El backend debe permitir el origen del navegador por
 
 ## Dependencias del backend
 
-- `corsAllowedOrigins` de `365-tracks-api` (`deploy/production.json`) debe incluir `https://daywave.matiasgaleano.dev`, sin barra final.
+- `corsAllowedOrigins` de `daywave-api` (`deploy/production.json`) debe incluir `https://daywave.matiasgaleano.dev`, sin barra final.
 - Si cambia la URL de la API, actualizar `apiBaseUrl` y publicar un release del frontend.

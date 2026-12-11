@@ -1,6 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { SpotifyListen } from './spotify-listen';
+import { SongPlayback } from './spotify-playback';
 import { SpotifyPlayers, type SpotifyEmbedController } from './spotify-players';
 
 describe('SpotifyListen', () => {
@@ -22,7 +23,7 @@ describe('SpotifyListen', () => {
 
   const render = (uri = 'spotify:track:1234567890123456789012') => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: SpotifyPlayers, useValue: players }],
+      providers: [provideRouter([]), SongPlayback, { provide: SpotifyPlayers, useValue: players }],
     });
     const fixture = TestBed.createComponent(SpotifyListen);
     fixture.componentRef.setInput('uri', uri);
@@ -152,6 +153,54 @@ describe('SpotifyListen', () => {
     finish(controller);
     await Promise.resolve();
     expect(players.release).toHaveBeenCalledWith(controller);
+  });
+
+  describe('song playback state', () => {
+    const openPlayer = async () => {
+      const view = render();
+      view.button.click();
+      await settle(view.fixture);
+      return { ...view, playback: TestBed.inject(SongPlayback) };
+    };
+    const report = (element: HTMLElement) =>
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: 'https://open.spotify.com',
+          source: element.querySelector('iframe')!.contentWindow,
+          data: {
+            type: 'playback_update',
+            payload: {
+              isPaused: false,
+              isBuffering: false,
+              duration: 30_000,
+              position: 1000,
+              playingURI: 'spotify:track:1234567890123456789012',
+            },
+          },
+        }),
+      );
+
+    it('follows the player and never sends it commands', async () => {
+      const { element, playback } = await openPlayer();
+      report(element);
+      expect(playback.playing()).toBe(true);
+      expect(controller.pause).not.toHaveBeenCalled();
+    });
+
+    it.each(['closing the player', 'changing the song', 'leaving the view'])(
+      'resets after %s',
+      async (action) => {
+        const { fixture, element, button, playback } = await openPlayer();
+        report(element);
+        if (action === 'closing the player') button.click();
+        if (action === 'changing the song') {
+          fixture.componentRef.setInput('uri', 'spotify:track:abcdefghijklmnopqrstuv');
+        }
+        if (action === 'leaving the view') fixture.destroy();
+        else fixture.detectChanges();
+        expect(playback.playing()).toBe(false);
+      },
+    );
   });
 
   it('hides the control for values that are not Spotify URIs', () => {

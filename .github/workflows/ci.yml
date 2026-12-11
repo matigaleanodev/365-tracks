@@ -1,11 +1,12 @@
 name: Validate
 
-# Validación sin credenciales. La publicación vive en deploy.yml.
+# Validación sin credenciales. En main la invocan los workflows post-merge.
 on:
   push:
-    branches: [dev, main]
+    branches: [dev]
   pull_request:
     branches: [dev, main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -20,31 +21,43 @@ env:
   WRANGLER_SEND_METRICS: 'false'
 
 jobs:
-  validate:
+  verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Revisión de dependencias nuevas
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          show-openssf-scorecard: false
       - name: Versión del release
         if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
         env:
           HEAD_REF: ${{ github.head_ref }}
+        run: node scripts/release.mjs check "$HEAD_REF"
+      - name: Pruebas de la automatización
         run: |
-          version=$(jq -r .version package.json)
-          [[ "$HEAD_REF" == "release/$version" ]] ||
-            { echo "package.json tiene $version: debe coincidir con $HEAD_REF."; exit 1; }
-      - run: npm ci --no-audit --no-fund
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
+          node --test scripts/release.test.mjs
+          python3 .github/scripts/check-branch-policy.py --self-test
+      - name: Instalación reproducible
+        run: npm ci --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Formato
+        run: npm run format:check
+      - name: Pruebas
+        run: npm test
       # El build productivo usa los valores públicos versionados en deploy/production.json.
-      - run: npm run build
+      - name: Build de producción
+        run: npm run build
       - name: Distribución sin fixtures ni secretos
         run: npm run verify:dist
       - name: Configuración de Workers

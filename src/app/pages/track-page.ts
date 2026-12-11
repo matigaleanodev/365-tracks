@@ -30,6 +30,7 @@ import { HistoryReturn } from '../core/history-return';
 import { loadState } from '../core/load-state';
 import { isPublicationDate } from '../core/track';
 import { TracksApi } from '../core/tracks-api';
+import { LaunchArt } from '../shared/launch-art';
 import { TrackFeature } from '../shared/track-feature';
 import { environment } from '../../environments/environment';
 
@@ -37,7 +38,7 @@ const calendarStart = '2027-01-01';
 
 @Component({
   selector: 'app-track-page',
-  imports: [DatePipe, RouterLink, TrackFeature],
+  imports: [DatePipe, RouterLink, LaunchArt, TrackFeature],
   templateUrl: './track-page.html',
   styleUrl: './track-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

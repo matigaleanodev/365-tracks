@@ -2,6 +2,14 @@
 
 [Español](CHANGELOG.es.md)
 
+## 1.3.0
+
+- New editorial identity in light and dark themes: serif and sans typography, edition numbers and a record sleeve with its vinyl on every edition.
+- A pre-launch page is shown until the first edition, with a short, limited intro motion that stops by itself.
+- Entrance animations and microinteractions. The record turns in sync with the embedded Spotify player. All motion is removed when the visitor prefers reduced motion.
+- History grouped by month, with a stable layout while it loads and a header that stays on one row down to 320 px.
+- Spotify attribution with its logo, and cover corner radii that follow Spotify's design guidelines.
+
 ## 1.2.0
 
 - Published editions with an English editorial note can show an X Player Card with album artwork and the official Spotify embed.

@@ -45,8 +45,9 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
       object-fit: cover;
     }
     :host(.edition-cover:has(img)) {
+      /* Outside the image: nothing is drawn over the artwork. */
       outline: 1px solid var(--rule);
-      outline-offset: -1px;
+      outline-offset: 0;
     }
     :host(.edition-cover) img {
       object-fit: contain;
@@ -82,6 +83,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
       gap: 0.5rem;
       height: 100%;
       border: 1px solid var(--rule);
+      border-radius: inherit;
       padding: clamp(0.8rem, 3vw, 1.85rem);
       background: var(--hover-surface);
       color: var(--muted);
@@ -90,7 +92,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } fro
     .cover-number {
       padding-block: 0.5rem;
       border-block: 1px solid var(--control-border);
-      color: var(--accent);
+      color: var(--edition-accent);
       font: 520 clamp(2.35rem, 7vw, 5.5rem) / 0.95 var(--font-display);
       letter-spacing: -0.04em;
     }

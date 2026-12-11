@@ -21,11 +21,15 @@
   --color-primary-pressed: var(--primary-pressed);
   --radius-control: var(--control-radius);
   --radius-art: var(--art-radius);
+  --radius-cover: var(--cover-radius);
+  --radius-thumb: var(--thumb-radius);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-edition-accent: var(--edition-accent);
+  --color-edition-line: var(--edition-line);
   --color-on-accent: var(--on-accent);
   --color-rule: var(--rule);
   --color-error: var(--error);
@@ -58,6 +62,10 @@
   --lilac-focus: #d4c2ff;
   --plum-error: #863450;
   --pink-error: #f3b1ca;
+  --amber: #8a4a0c;
+  --amber-line: #b9772f;
+  --amber-night: #f0b25e;
+  --amber-line-night: #c98d45;
   --record-graphite: #242326;
   --record-graphite-night: #39373f;
   --record-groove: #49474c;
@@ -72,6 +80,9 @@
   --muted: light-dark(var(--ink-soft), var(--night-ink-soft));
   --accent: light-dark(var(--violet), var(--lilac));
   --on-accent: light-dark(var(--white-paper), var(--night));
+  /* Amber carries the edition (folio, dates, rules). Violet stays for actions, links and focus. */
+  --edition-accent: light-dark(var(--amber), var(--amber-night));
+  --edition-line: light-dark(var(--amber-line), var(--amber-line-night));
   --primary-hover: light-dark(var(--violet-hover), var(--lilac-hover));
   --primary-pressed: light-dark(var(--violet-pressed), var(--lilac-pressed));
   --hover-surface: light-dark(var(--paper-lilac), var(--night-lilac));
@@ -86,12 +97,46 @@
   --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', system-ui, sans-serif;
   --art-radius: 0.125rem;
+  /* Spotify artwork: 4 px on small and medium screens, 8 px on large ones. Thumbnails stay at 4 px. */
+  --cover-radius: 0.25rem;
+  --thumb-radius: 0.25rem;
   --control-radius: 0.25rem;
   --edition-width: min(76rem, 100% - clamp(2rem, 8vw, 7rem));
+  /* Motion: one curve for everything that enters; short, ease-out answers for interaction. */
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-quick: 160ms;
+  --motion-peek: 220ms;
+  --motion-enter: 600ms;
+  --motion-draw: 700ms;
+  --motion-record: 900ms;
+  --motion-shift: 0.5rem;
+}
+
+@media (width >= 69rem) {
+  :root {
+    --cover-radius: 0.5rem;
+  }
 }
 
 @utility edition-rule {
-  @apply border-t-[3px] border-accent pt-3;
+  @apply pt-3;
+  border-top: 5px double var(--edition-line);
+}
+
+/* Small tracked capitals for kickers, datelines and section labels. */
+@utility edition-caps {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility edition-folio {
+  color: var(--edition-accent);
+  font: 520 clamp(4.25rem, 13vw, 8.5rem) / 0.78 var(--font-display);
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 @utility edition-title {
@@ -133,17 +178,48 @@
   }
 }
 
+/* The art column holds the cover as a sleeve and leaves the rest for the record behind it.
+   The box is as tall as the sleeve, so loading, cover and missing cover share one geometry. */
 @utility edition-art {
-  @apply w-full max-w-[22rem] rounded-art;
+  @apply relative isolate block w-full max-w-[22rem];
+  --sleeve: 90%;
+  /* How far the record may reach into the page margin: always less than the margin. */
+  --bleed: clamp(0.6rem, 2.4vw, 2rem);
+  grid-area: art;
 
   @media (width >= 36rem) {
+    --sleeve: 84%;
     justify-self: end;
   }
 
   @media (width >= 46rem) {
     max-width: 32rem;
   }
-  grid-area: art;
+
+  @media (width >= 69rem) {
+    --sleeve: 80%;
+  }
+}
+
+@utility edition-jacket {
+  @apply relative z-[1] rounded-cover;
+  width: var(--sleeve);
+}
+
+/* The Spotify attribution gets its own grid row, only when there is one, so a page without it
+   (fixtures) keeps the gap it always had. It sits under the cover on one column and under the
+   copy beside it: the cover never moves for it. */
+@utility edition-with-attribution {
+  grid-template-areas: 'copy' 'art' 'logo' 'note';
+
+  @media (width >= 36rem) {
+    grid-template-areas: 'copy art' 'logo art' 'note art';
+    grid-template-rows: auto auto 1fr;
+  }
+}
+
+@utility edition-attribution {
+  grid-area: logo;
 }
 
 @utility edition-copy {

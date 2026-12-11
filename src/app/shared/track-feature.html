@@ -1,19 +1,26 @@
 @let song = track();
-<article class="edition-rule edition-feature" aria-labelledby="track-title">
+<article
+  class="edition-rule edition-feature"
+  [class.edition-with-attribution]="!fixtures"
+  aria-labelledby="track-title"
+>
   <div class="edition-copy">
-    <div class="flex flex-wrap items-baseline gap-x-3 text-[.9375rem]/[1.3] text-muted">
+    <div class="masthead">
       @if (folio(); as number) {
-        <span class="font-bold tabular-nums text-accent" [attr.data-folio]="number"
+        <span class="edition-folio enter-rise [--motion-shift:.12em]" [attr.data-folio]="number"
           ><span class="sr-only">Edición </span>{{ number }}</span
         >
       }
-      <time class="font-semibold" [attr.datetime]="song.date">
-        {{ song.date + 'T00:00:00Z' | date: 'longDate' : 'UTC' }}
-      </time>
+      <div class="dateline edition-caps enter-fade [--enter-delay:80ms]">
+        <span class="block text-edition-accent">Edición diaria</span>
+        <time class="text-muted" [attr.datetime]="song.date">
+          {{ song.date + 'T00:00:00Z' | date: 'longDate' : 'UTC' }}
+        </time>
+      </div>
     </div>
     <h1
       #heading
-      class="edition-title"
+      class="edition-title enter-rise [--enter-delay:140ms]"
       id="track-title"
       [class.long-title]="song.title.length > 52"
       tabindex="-1"
@@ -21,11 +28,13 @@
     >
       {{ song.title }}
     </h1>
-    <p class="artist" dir="auto">{{ song.artist }}</p>
+    <p class="artist enter-rise [--enter-delay:200ms]" dir="auto">{{ song.artist }}</p>
     @if (!fixtures) {
-      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div
+        class="enter-rise mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 [--enter-delay:260ms]"
+      >
         <a
-          class="listen edition-action"
+          class="listen spotify-out edition-action"
           [href]="song.spotifyUrl"
           target="_blank"
           rel="noopener noreferrer"
@@ -52,20 +61,43 @@
         />
       </div>
     }
-    <p class="album" dir="auto">{{ song.album }}, {{ song.releaseYear }}</p>
+    <p class="album enter-fade [--enter-delay:320ms]" dir="auto">
+      {{ song.album }}, {{ song.releaseYear }}
+    </p>
   </div>
-  <app-album-cover
+  @let coverNumber = folio() ?? song.date.slice(0, 4);
+  <app-record-sleeve
     class="edition-art"
-    [src]="song.coverUrl"
-    [album]="song.album"
-    [priority]="true"
-    [editionLabel]="folio() ?? song.date.slice(0, 4)"
-  />
+    [number]="coverNumber"
+    [label]="
+      'DAYWAVE · ' +
+      (folio() ? 'EDICIÓN ' + folio() + ' · ' : '') +
+      (song.date + 'T00:00:00Z' | date: 'longDate' : 'UTC' | uppercase) +
+      ' · '
+    "
+    [playing]="playback.playing()"
+  >
+    <app-album-cover
+      class="edition-jacket"
+      [src]="song.coverUrl"
+      [album]="song.album"
+      [priority]="true"
+      [editionLabel]="coverNumber"
+    />
+  </app-record-sleeve>
+  @if (!fixtures) {
+    <app-spotify-attribution class="edition-attribution enter-fade [--enter-delay:320ms]" />
+  }
   @if (paragraphs().length) {
-    <section class="editorial-note min-w-0 max-w-[57ch] border-t border-rule pt-4">
-      <h2>Por qué esta canción</h2>
+    <section
+      class="editorial-note min-w-0 max-w-[57ch] border-t border-edition-line pt-4"
+      [class.drop-cap]="dropCap()"
+    >
+      <h2 class="edition-caps enter-fade text-edition-accent [--enter-delay:440ms]">
+        Por qué esta canción
+      </h2>
       @for (paragraph of paragraphs(); track $index) {
-        <p dir="auto">{{ paragraph }}</p>
+        <p class="enter-fade [--enter-delay:500ms]" dir="auto">{{ paragraph }}</p>
       }
     </section>
   }

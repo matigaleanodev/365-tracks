@@ -15,7 +15,9 @@ main {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0 0.75rem;
+  // At 320 px the three items need 290 px of a 288 px row: the gap closes just enough there and
+  // is back to 0.75rem from 340 px on, so wider headers do not change.
+  gap: 0 clamp(0.375rem, 0.375rem + (100vw - 20rem) * 0.3, 0.75rem);
   min-height: 4rem;
   border-bottom: 1px solid var(--rule);
 }
@@ -106,7 +108,9 @@ main {
   color: var(--accent);
 }
 
-:host:has(main h1):not(:has(.edition-loading)) .site-footer {
+// The empty heading excludes the frame where a page has been created but not yet bound: it has no
+// loading marker either, and showing the footer there would push it down once the data arrives.
+:host:has(main h1:not(:empty)):not(:has(.edition-loading)) .site-footer {
   visibility: visible;
 }
 

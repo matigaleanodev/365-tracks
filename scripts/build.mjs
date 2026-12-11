@@ -116,7 +116,7 @@ const workspace = new URL('../', import.meta.url);
 // Valores públicos versionados: el build productivo no depende de variables del entorno.
 const config = check
   ? {
-      apiBaseUrl: 'https://365-tracks.invalid/api',
+      apiBaseUrl: 'https://daywave.invalid/api',
       spotifyPlaylists: {},
       spotifyPlaylistPlayers: [],
     }

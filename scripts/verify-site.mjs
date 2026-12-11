@@ -11,7 +11,7 @@ const workspace = fileURLToPath(new URL('../', import.meta.url));
 const { siteUrl, apiBaseUrl } = JSON.parse(
   readFileSync(`${workspace}deploy/production.json`, 'utf8'),
 );
-const browser = `${workspace}dist/365-tracks/browser`;
+const browser = `${workspace}dist/daywave/browser`;
 const built = readdirSync(browser);
 const main = built.find((name) => /^main-[\w-]+\.js$/.test(name));
 const styles = built.find((name) => /^styles-[\w-]+\.css$/.test(name));

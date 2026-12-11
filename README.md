@@ -1,7 +1,7 @@
 # Daywave
 
-[![CI](https://img.shields.io/github/actions/workflow/status/matigaleanodev/365-tracks/ci.yml?style=flat-square&label=CI)](https://github.com/matigaleanodev/365-tracks/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-1.2.0-blue?style=flat-square)
+[![CI](https://img.shields.io/github/actions/workflow/status/matigaleanodev/daywave/ci.yml?style=flat-square&label=CI)](https://github.com/matigaleanodev/daywave/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-1.3.0-blue?style=flat-square)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=flat-square&logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -21,7 +21,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The development environment calls `http://localhost:3000/api`. Run `365-tracks-api` through an HTTP listener on port 3000 and allow the origin `http://localhost:4200` via CORS. To use another listener or a deployed API, set `apiBaseUrl` in `src/environments/environment.development.ts`. The backend command `npm run invoke` invokes the Lambda handler directly without starting a listener.
+Open `http://localhost:4200`. The development environment calls `http://localhost:3000/api`. Run `daywave-api` through an HTTP listener on port 3000 and allow the origin `http://localhost:4200` via CORS. To use another listener or a deployed API, set `apiBaseUrl` in `src/environments/environment.development.ts`. The backend command `npm run invoke` invokes the Lambda handler directly without starting a listener.
 
 ```sh
 npm run start:fixtures
@@ -56,7 +56,7 @@ Angular 22 standalone, strict TypeScript, SCSS, lazy Angular Router routes and H
 
 `npm run build` reads the public production values from [`deploy/production.json`](deploy/production.json): `apiBaseUrl` is the public HTTPS URL of the backend stack output `ApiUrl`, including its stage path if present, with `/api` appended. The build validates the file and passes it to Angular through a temporary environment file. Development and fixtures keep their separate file replacements.
 
-The frontend consumes the `365-tracks-api` contract:
+The frontend consumes the `daywave-api` contract:
 
 - `GET {apiBaseUrl}/tracks/today?timezone=...` and `GET {apiBaseUrl}/tracks/YYYY-MM-DD?timezone=...` return `{ data: Track }`. HTTP 404 with `TRACK_NOT_FOUND` means the selection has not been published.
 - `GET {apiBaseUrl}/tracks?timezone=...&limit=30&cursor=...` returns `{ data: Track[], pagination: { limit, nextCursor } }`. Omit `cursor` on the first request and send the opaque `nextCursor` unchanged when loading more. `null` marks the end of the newest-first history.
@@ -72,6 +72,8 @@ The visitor clock schedules these checks. With a slow clock, the refresh can lag
 ## Spotify player
 
 Today, each edition and each annual playlist offer «Escuchar acá», which opens Spotify's official embed inside Daywave. `SpotifyListen` (`src/app/shared/spotify-listen.ts`) renders the button and the player; `SpotifyPlayers` (`src/app/shared/spotify-players.ts`) adds `https://open.spotify.com/embed/iframe-api/v1` once, on the first opening, creates one controller per player, pauses the others when one starts and destroys each player when it closes or its view is left. Nothing is requested from Spotify until a visitor opens a player, and nothing autoplays. If the script does not load within 15 s or the embed is not ready within 20 s, the player shows an error with the Spotify link. The «Escuchar en Spotify» and playlist links always remain.
+
+The edition's record turns with its song. `watchPlayback` (`src/app/shared/spotify-playback.ts`) only reads the `playback_update` messages that the embed posts to the page, and accepts them when the origin is `https://open.spotify.com`, the source is that player's iframe and the track is the edition's; the iFrame API itself does not check the origin. The record stops on pause, buffering, the end of the track, a hidden tab, a closed player or 2.5 s without messages. The message shape is not a contract: if Spotify changes it, the record stays still and playback is unaffected. See [Motion](DESIGN.en.md#motion-and-microinteractions).
 
 The track player uses the ID in the validated `spotifyUrl`, so the player and the link always match, and only `spotify:track:` or `spotify:playlist:` URIs with 22-character IDs are accepted. An empty playlist renders as a disabled black player and no schedule guarantees a successful sync, so annual playlists offer the player only for the years listed in `spotifyPlaylistPlayers` (see Spotify archive). That script runs with page privileges and cannot use Subresource Integrity, because Spotify does not version it; the risk is accepted since Daywave has no accounts, sessions or stored personal data. Playback length depends on Spotify: visitors without a Spotify session get previews of about 30 seconds. Spotify sets its own and third-party cookies once a player opens, as noted under the player, which links to the privacy policy (`/privacidad`, `/privacy`, `src/app/pages/privacy-page.ts`). Spotify's Widget Terms also require terms of use (`/terminos`, `/terms`, `src/app/pages/terms-page.ts`); both pages share `legal-page.scss`, are linked from the colophon and use `daywave@matiasgaleano.dev` as the contact address. Update the privacy policy whenever Daywave processes new data or adds an external service. The site prevents framing. The [Player Card route](DEPLOYMENT.md) uses a separate CSP that allows framing by X and loads the official Spotify embed. Fixture mode hides the player. Known external limitation: the embed logs an internal Spotify console error («Invalid call to sendMetric before initSemanticMetrics») that does not come from Daywave and does not affect playback. [Spotify Embeds](https://developer.spotify.com/documentation/embeds) · [iFrame API](https://developer.spotify.com/documentation/embeds/references/iframe-api)
 
