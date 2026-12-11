@@ -99,12 +99,19 @@
                 <span class="sr-only">{{ dateLabel(track.date) }}</span>
                 <span aria-hidden="true">{{ track.date.slice(-2) }}</span>
               </time>
-              <app-album-cover
-                class="size-10 rounded-art"
-                [src]="track.coverUrl"
-                [album]="track.album"
-                [thumbnail]="true"
-              />
+              <span class="row-art">
+                <span class="row-record" aria-hidden="true">
+                  <svg viewBox="0 0 120 120" focusable="false">
+                    <use href="daywave-mark.svg#record" />
+                  </svg>
+                </span>
+                <app-album-cover
+                  class="size-10 rounded-art"
+                  [src]="track.coverUrl"
+                  [album]="track.album"
+                  [thumbnail]="true"
+                />
+              </span>
               <span class="min-w-0 leading-[1.15] wrap-anywhere">
                 <strong
                   class="block text-[1.05rem] font-[650] [font-synthesis:weight] underline-offset-[.16em] group-hover:underline group-focus-visible:underline"
@@ -174,7 +181,7 @@
         @for (playlist of playlists; track playlist.year) {
           <li class="flex flex-wrap items-center gap-x-4">
             <a
-              class="edition-link inline-flex min-h-11 items-center gap-2 underline underline-offset-[.2em]"
+              class="edition-link spotify-out inline-flex min-h-11 items-center gap-2 underline underline-offset-[.2em]"
               [href]="playlist.href"
               target="_blank"
               rel="noopener noreferrer"

@@ -87,8 +87,14 @@ Use a consistent 24-unit stroke icon grid, 18 px icons, 44 px targets, 2 px focu
 Motion supports the idea of putting a record on and is never needed to understand or use the page.
 
 - Native CSS: transitions and `@keyframes` on `translate`, `rotate`, `scale`, color and opacity. No GSAP or other animation libraries.
-- Entrances: short, staggered and once per view (the rule draws, the folio rises, the record slides out), 600–900 ms with `cubic-bezier(0.2, 0.7, 0.2, 1)`.
-- Microinteractions: button and row feedback in 150–220 ms ease-out, the same on hover and keyboard focus. Color feedback takes 150 ms.
+- Tokens (in `tailwind.css`): entrance curve `--motion-ease` = `cubic-bezier(0.2, 0.7, 0.2, 1)`; `--motion-quick` 160 ms, `--motion-peek` 220 ms, `--motion-enter` 600 ms, `--motion-draw` 700 ms, `--motion-record` 900 ms and `--motion-shift` 0.5 rem. Microinteractions use `ease-out`.
+- Entrances: short, staggered and once, when the edition or the prelaunch view is created; state changes inside the view do not replay them. Short travel: 0.5 rem for text, 0.12 em for the folio, 0.15 em for the launch title lines and 0.75 rem for the sleeve. The title and the actions only move; supporting text also starts at 0.35 opacity. Nothing starts hidden, and the cover neither moves nor fades.
+- Edition, in reading order (delay): folio (0), kicker and date (80 ms), masthead rule (120), title (140), artist (200), actions (260), album (320), rule (380), label (440) and note text (500). The vinyl leaves at 250 ms and arrives with the last line, around 1.15 s. The top double rule is not animated because it is already there while loading.
+- Prelaunch: top rule, launch date and sleeve (0); the three title lines (80, 170 and 260 ms); slogan (360), bottom rule (380) and description (430). The vinyl rolls out at 250 ms.
+- Loading, error, unpublished and history views have no entrances.
+- Microinteractions: only on the Spotify actions and the history rows, 160–220 ms ease-out, the same on hover and keyboard focus. Color feedback takes 150 ms. Hover is limited to devices whose pointer supports it: on touch, rows stay at rest.
+- Spotify actions: on links that open Spotify the arrow shifts 2 px diagonally; on «Escuchar acá» the icon grows to 1.15. Pressing moves the control down 1 px.
+- History: the 2.3 rem vinyl peeks 0.2 rem from behind the thumbnail; on hover and focus it comes out to 0.45 rem, short of the text, and turns 120° (600 ms). The chevron advances 3 px. The day does not move and the row keeps its size.
 - Edition rotation: the vinyl slides fully out and spins at 33⅓ rpm (1.8 s per turn) only while the track player reports playback. Pausing keeps the angle.
 - "Playing" requires a `playback_update` from that song's embed, with origin `https://open.spotify.com` and sent by its own iframe, not paused, not buffering and with the position before the end. When in doubt the record stays still: 2.5 s without messages (the embed reports about once per second), hidden tab, closed or failed player, edition change or leaving the view. Messages are only read; no command is sent to the player. Playlists move no record.
 - Reduced motion (`prefers-reduced-motion: reduce`): no entrances, rotation or movement; state changes are instant and equally clear. The edition and prelaunch records stay still at their resting position.

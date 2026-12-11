@@ -1,0 +1,67 @@
+// A small record peeks out from behind each thumbnail, inside the gap before the title.
+// It is out of flow, so rows keep their size.
+.row-art {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.row-art app-album-cover {
+  position: relative;
+  z-index: 1;
+}
+.row-record {
+  position: absolute;
+  top: 0.1rem;
+  left: 0;
+  width: 2.3rem;
+  height: 2.3rem;
+  translate: 0.4rem 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.row-record svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+// Two glints, so the turn is visible on a symmetric record.
+.row-record::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 8%,
+    rgb(255 255 255 / 0.22) 14%,
+    transparent 20% 58%,
+    rgb(255 255 255 / 0.22) 64%,
+    transparent 70%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .row-record {
+    transition:
+      translate var(--motion-peek) ease-out,
+      rotate var(--motion-enter) ease-out;
+  }
+  li a > svg {
+    transition: translate var(--motion-peek) ease-out;
+  }
+  li a:focus-visible .row-record {
+    translate: 0.65rem 0;
+    rotate: 120deg;
+  }
+  li a:focus-visible > svg {
+    translate: 3px 0;
+  }
+}
+// Touch screens keep the resting state: there is no hover to leave behind after a tap.
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  li a:hover .row-record {
+    translate: 0.65rem 0;
+    rotate: 120deg;
+  }
+  li a:hover > svg {
+    translate: 3px 0;
+  }
+}
