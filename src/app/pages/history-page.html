@@ -106,7 +106,7 @@
                   </svg>
                 </span>
                 <app-album-cover
-                  class="size-10 rounded-art"
+                  class="size-10 rounded-thumb"
                   [src]="track.coverUrl"
                   [album]="track.album"
                   [thumbnail]="true"
@@ -128,6 +128,10 @@
         }
       </ul>
     </section>
+  }
+
+  @if (result.tracks.length && !fixtures) {
+    <app-spotify-attribution class="mt-4" />
   }
 
   @if (showPagination) {

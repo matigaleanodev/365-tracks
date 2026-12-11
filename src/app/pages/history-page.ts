@@ -20,6 +20,7 @@ import { HistoryReturn, type HistoryState } from '../core/history-return';
 import { loadState } from '../core/load-state';
 import { TracksApi } from '../core/tracks-api';
 import { AlbumCover } from '../shared/album-cover';
+import { SpotifyAttribution } from '../shared/spotify-attribution';
 import { SpotifyListen } from '../shared/spotify-listen';
 import type { Track } from '../core/track';
 
@@ -56,7 +57,7 @@ function publicPlaylists(config: Readonly<Record<string, string>>, players: read
 
 @Component({
   selector: 'app-history-page',
-  imports: [RouterLink, AlbumCover, NgTemplateOutlet, SpotifyListen],
+  imports: [RouterLink, AlbumCover, NgTemplateOutlet, SpotifyAttribution, SpotifyListen],
   templateUrl: './history-page.html',
   styleUrl: './history-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +81,7 @@ export class HistoryPage {
   private readonly origin = this.historyReturn.restore();
   private readonly initial = this.origin?.state ?? initialState;
   private readonly requests = new Subject<string | null>();
+  protected readonly fixtures = environment.fixtures;
   protected readonly playlists = environment.fixtures
     ? []
     : publicPlaylists(environment.spotifyPlaylists, environment.spotifyPlaylistPlayers);
