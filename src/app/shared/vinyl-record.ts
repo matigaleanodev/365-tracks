@@ -34,7 +34,10 @@ let instances = 0;
     </text>
     <circle class="label" cx="60" cy="60" r="22" />
     <text class="label-text">
-      <textPath [attr.href]="'#' + id + '-label'">{{ label() }}</textPath>
+      <!-- Fitted to one turn (2π·15), or the end of a long date would fall off the circle. -->
+      <textPath [attr.href]="'#' + id + '-label'" textLength="93" lengthAdjust="spacingAndGlyphs">
+        {{ label() }}
+      </textPath>
     </text>
     <text class="number" x="60" y="56" text-anchor="middle">{{ number() }}</text>
     <circle class="body" cx="60" cy="60" r="3.5" />

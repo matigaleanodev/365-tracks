@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SongPlayback, watchPlayback } from './spotify-playback';
 import { SpotifyPlayers, type SpotifyEmbedController } from './spotify-players';
 
 const readyTimeout = 20_000;
@@ -92,6 +93,9 @@ export class SpotifyEmbedFrame {
   protected readonly state = signal<SpotifyEmbedState>('loading');
   private readonly slot = viewChild.required<ElementRef<HTMLElement>>('slot');
   private controller: SpotifyEmbedController | null = null;
+  /** Only present around the edition's song: other players have no record to move. */
+  private readonly playback = inject(SongPlayback, { optional: true });
+  private stopWatching: (() => void) | undefined;
   private destroyed = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -117,7 +121,12 @@ export class SpotifyEmbedFrame {
       return;
     }
     this.controller = controller;
-    this.host.nativeElement.querySelector('iframe')?.setAttribute('title', this.label());
+    const frame = this.host.nativeElement.querySelector('iframe');
+    frame?.setAttribute('title', this.label());
+    const playback = this.playback;
+    if (frame && playback) {
+      this.stopWatching = watchPlayback(frame, this.uri(), (value) => playback.playing.set(value));
+    }
     this.timer = setTimeout(() => {
       this.releaseController();
       this.setState('error');
@@ -135,6 +144,8 @@ export class SpotifyEmbedFrame {
   }
 
   private releaseController(): void {
+    this.stopWatching?.();
+    this.stopWatching = undefined;
     if (!this.controller) return;
     this.players.release(this.controller);
     this.controller = null;

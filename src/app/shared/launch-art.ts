@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { VinylRecord } from './vinyl-record';
 
-/** Prelaunch artwork: the Daywave sleeve of edition 001 with its record rolling out. */
+/** Prelaunch artwork: the Daywave sleeve of edition 001 with its record, turning slowly. */
 @Component({
   selector: 'app-launch-art',
   imports: [VinylRecord],
@@ -74,8 +74,11 @@ import { VinylRecord } from './vinyl-record';
       .record {
         animation: slide-out 1200ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
       }
+      /* Rolls out once and keeps turning slowly. */
       app-vinyl-record {
-        animation: roll 1200ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        animation:
+          roll 1200ms 250ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards,
+          turn 12s 1450ms linear infinite;
       }
     }
     @keyframes rise {
@@ -91,6 +94,11 @@ import { VinylRecord } from './vinyl-record';
     @keyframes roll {
       from {
         rotate: -120deg;
+      }
+    }
+    @keyframes turn {
+      to {
+        rotate: 360deg;
       }
     }
   `,

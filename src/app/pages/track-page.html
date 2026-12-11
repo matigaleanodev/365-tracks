@@ -70,7 +70,9 @@
         <div class="h-[1.1rem] w-[65%] max-w-48 rounded-art bg-surface"></div>
       </div>
     </div>
-    <div class="edition-art bg-surface" aria-hidden="true"></div>
+    <div class="edition-art" aria-hidden="true">
+      <div class="edition-jacket aspect-square bg-surface"></div>
+    </div>
   </section>
 } @else if (result.status === 'error' || result.status === 'retrying') {
   @let pending = result.status === 'retrying';

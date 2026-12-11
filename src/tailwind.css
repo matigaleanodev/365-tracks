@@ -159,17 +159,32 @@
   }
 }
 
+/* The art column holds the cover as a sleeve and leaves the rest for the record behind it.
+   The box is as tall as the sleeve, so loading, cover and missing cover share one geometry. */
 @utility edition-art {
-  @apply aspect-square w-full max-w-[22rem] rounded-art;
+  @apply relative isolate block w-full max-w-[22rem];
+  --sleeve: 90%;
+  /* How far the record may reach into the page margin: always less than the margin. */
+  --bleed: clamp(0.6rem, 2.4vw, 2rem);
+  grid-area: art;
 
   @media (width >= 36rem) {
+    --sleeve: 84%;
     justify-self: end;
   }
 
   @media (width >= 46rem) {
     max-width: 32rem;
   }
-  grid-area: art;
+
+  @media (width >= 69rem) {
+    --sleeve: 80%;
+  }
+}
+
+@utility edition-jacket {
+  @apply relative z-[1] rounded-art;
+  width: var(--sleeve);
 }
 
 @utility edition-copy {

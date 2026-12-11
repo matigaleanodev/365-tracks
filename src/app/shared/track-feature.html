@@ -57,13 +57,26 @@
     }
     <p class="album" dir="auto">{{ song.album }}, {{ song.releaseYear }}</p>
   </div>
-  <app-album-cover
+  @let coverNumber = folio() ?? song.date.slice(0, 4);
+  <app-record-sleeve
     class="edition-art"
-    [src]="song.coverUrl"
-    [album]="song.album"
-    [priority]="true"
-    [editionLabel]="folio() ?? song.date.slice(0, 4)"
-  />
+    [number]="coverNumber"
+    [label]="
+      'DAYWAVE · ' +
+      (folio() ? 'EDICIÓN ' + folio() + ' · ' : '') +
+      (song.date + 'T00:00:00Z' | date: 'longDate' : 'UTC' | uppercase) +
+      ' · '
+    "
+    [playing]="playback.playing()"
+  >
+    <app-album-cover
+      class="edition-jacket"
+      [src]="song.coverUrl"
+      [album]="song.album"
+      [priority]="true"
+      [editionLabel]="coverNumber"
+    />
+  </app-record-sleeve>
   @if (paragraphs().length) {
     <section
       class="editorial-note min-w-0 max-w-[57ch] border-t border-edition-line pt-4"
