@@ -40,7 +40,7 @@ The Spotify player is on demand. «Escuchar acá» is a secondary button (`contr
 
 The privacy policy (`/privacidad`, `/privacy`) and the terms of use (`/terminos`, `/terms`) share one structure (`legal-page.scss`) and the contact `daywave@matiasgaleano.dev`; the English pages carry `lang=en`. They are linked to each other, from the colophon; the privacy policy also from the player's cookie note. It uses the editorial rule, a focused level-one title, Newsreader section headings and 65ch paragraphs. It describes only real data handling; there is no banner or consent system while Daywave sets no cookies of its own.
 
-Prelaunch sits between amber rules and features «Estreno el 1 de enero de 2027» and «Una canción compartida cada día.», the English tagline, and a small masthead. A valid unpublished date, invalid date, empty archive, and unknown page each have their own copy and a useful exit. Static loading placeholders reserve geometry and sit alongside an accessible heading and status. The colophon appears once initial loading resolves in Today, the detail or the archive. Errors offer retry, preserve any already loaded rows and keep the pending control perceptible.
+Prelaunch sits between amber rules and features «Estreno el 1 de enero de 2027» and the title on three lines «Una canción / compartida / cada día.», the English tagline, the launch sleeve and a small masthead. A valid unpublished date, invalid date, empty archive, and unknown page each have their own copy and a useful exit. Static loading placeholders reserve geometry and sit alongside an accessible heading and status. The colophon appears once initial loading resolves in Today, the detail or the archive. Errors offer retry, preserve any already loaded rows and keep the pending control perceptible.
 
 ## Tokens and typography
 
@@ -78,7 +78,7 @@ Use a consistent 24-unit stroke icon grid, 18 px icons, 44 px targets, 2 px focu
 - The cover is shown whole, square and never recolored, and nothing overlaps it. The vinyl always stays behind.
 - Sleeve: the cover takes 90% of the art column below 36 rem, 84% from 36 to 69 rem and 80% from 69 rem. The record uses the rest and may bleed into the page margin by up to `clamp(0.6rem, 2.4vw, 2rem)`, always less than the margin and without horizontal scroll.
 - Vinyl: the mark's geometry and colors (`--brand-record`, `--brand-groove`, `--brand-label`), a label with folio and date, and the line «DAYWAVE · ONE DAY. ONE SONG. ONE WORLD.» on the rim. It is decorative: `aria-hidden`, no pointer events and no information missing from the text.
-- Prelaunch: a Daywave sleeve with the wordmark, an amber «001» and the same vinyl.
+- Prelaunch: a Daywave sleeve with the wordmark, an amber «001» and the same vinyl sliding out to the right. From 46 rem it sits beside the title (up to 21.5 rem or 43% of the column); below that width it follows the text. On entry the record rolls out once in 1.2 s.
 - Archive: a small record peeks from behind the thumbnail.
 - Loading, available cover and missing cover share one geometry.
 
