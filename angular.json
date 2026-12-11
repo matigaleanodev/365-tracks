@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "365-tracks": {
+    "daywave": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -33,7 +33,7 @@
               }
             ],
             "styles": ["src/tailwind.css", "src/styles.scss"],
-            "outputPath": "dist/365-tracks"
+            "outputPath": "dist/daywave"
           },
           "configurations": {
             "production": {
@@ -100,10 +100,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "development": {
-              "buildTarget": "365-tracks:build:development"
+              "buildTarget": "daywave:build:development"
             },
             "fixtures": {
-              "buildTarget": "365-tracks:build:fixtures"
+              "buildTarget": "daywave:build:fixtures"
             }
           },
           "defaultConfiguration": "development"

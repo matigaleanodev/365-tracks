@@ -8,7 +8,7 @@
 # comandos ni en archivos. El script no imprime ningún valor. Permisos del token en DEPLOYMENT.md.
 set -euo pipefail
 
-REPO='matigaleanodev/365-tracks'
+REPO='matigaleanodev/daywave'
 ENVIRONMENT='production'
 
 ask() { local answer; read -r -p "$1 [s/N] " answer; [[ "$answer" == [sS] ]]; }

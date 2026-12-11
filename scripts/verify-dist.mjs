@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const workspace = fileURLToPath(new URL('../', import.meta.url));
-const root = process.argv[2] ?? join(workspace, 'dist/365-tracks/browser');
+const root = process.argv[2] ?? join(workspace, 'dist/daywave/browser');
 const config = JSON.parse(readFileSync(join(workspace, 'deploy/production.json'), 'utf8'));
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -46,7 +46,7 @@ for (const path of all) {
 const textFiles = all.filter((path) => /\.(html|js|css|txt|xml|json|webmanifest|svg)$/.test(path));
 const forbidden = [
   [/Una ventana abierta|fixture-track-|\/fixtures\/cover\.svg/, 'datos de fixtures'],
-  [/localhost|365-tracks\.invalid/, 'URL local o de validación'],
+  [/localhost|daywave\.invalid/, 'URL local o de validación'],
   [/AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_/, 'credencial'],
   [/client_secret|refresh_token|CLOUDFLARE_API_TOKEN|SPOTIFY_CLIENT/i, 'nombre de secreto'],
 ];

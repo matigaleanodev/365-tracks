@@ -1,6 +1,6 @@
 # Daywave
 
-[![CI](https://img.shields.io/github/actions/workflow/status/matigaleanodev/365-tracks/ci.yml?style=flat-square&label=CI)](https://github.com/matigaleanodev/365-tracks/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/matigaleanodev/daywave/ci.yml?style=flat-square&label=CI)](https://github.com/matigaleanodev/daywave/actions/workflows/ci.yml)
 ![Version](https://img.shields.io/badge/version-0.0.0-blue?style=flat-square)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=flat-square&logo=angular&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
@@ -21,7 +21,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The development environment calls `http://localhost:3000/api`. Run `365-tracks-api` through an HTTP listener on port 3000 and allow the origin `http://localhost:4200` via CORS. To use another listener or a deployed API, set `apiBaseUrl` in `src/environments/environment.development.ts`. The backend command `npm run invoke` invokes the Lambda handler directly without starting a listener.
+Open `http://localhost:4200`. The development environment calls `http://localhost:3000/api`. Run `daywave-api` through an HTTP listener on port 3000 and allow the origin `http://localhost:4200` via CORS. To use another listener or a deployed API, set `apiBaseUrl` in `src/environments/environment.development.ts`. The backend command `npm run invoke` invokes the Lambda handler directly without starting a listener.
 
 ```sh
 npm run start:fixtures
@@ -56,7 +56,7 @@ Angular 22 standalone, strict TypeScript, SCSS, lazy Angular Router routes and H
 
 `npm run build` reads the public production values from [`deploy/production.json`](deploy/production.json): `apiBaseUrl` is the public HTTPS URL of the backend stack output `ApiUrl`, including its stage path if present, with `/api` appended. The build validates the file and passes it to Angular through a temporary environment file. Development and fixtures keep their separate file replacements.
 
-The frontend consumes the `365-tracks-api` contract:
+The frontend consumes the `daywave-api` contract:
 
 - `GET {apiBaseUrl}/tracks/today?timezone=...` and `GET {apiBaseUrl}/tracks/YYYY-MM-DD?timezone=...` return `{ data: Track }`. HTTP 404 with `TRACK_NOT_FOUND` means the selection has not been published.
 - `GET {apiBaseUrl}/tracks?timezone=...&limit=30&cursor=...` returns `{ data: Track[], pagination: { limit, nextCursor } }`. Omit `cursor` on the first request and send the opaque `nextCursor` unchanged when loading more. `null` marks the end of the newest-first history.

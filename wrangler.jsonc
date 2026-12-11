@@ -5,7 +5,7 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./dist/365-tracks/browser",
+    "directory": "./dist/daywave/browser",
     "binding": "ASSETS",
     // Sin not_found_handling: todo lo que no es un asset llega al Worker, navegaciones incluidas.
     "html_handling": "auto-trailing-slash",
