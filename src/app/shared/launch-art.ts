@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { VinylRecord } from './vinyl-record';
 
-/** Prelaunch artwork: the Daywave sleeve of edition 001 with its record, turning slowly. */
+/** Prelaunch artwork: the Daywave sleeve of edition 001 with its record, which rolls out and settles. */
 @Component({
   selector: 'app-launch-art',
   imports: [VinylRecord],
@@ -79,11 +79,12 @@ import { VinylRecord } from './vinyl-record';
       .record {
         animation: slide-out 1200ms 250ms var(--motion-ease) backwards;
       }
-      /* Rolls out once and keeps turning slowly. */
+      /* Rolls out, drifts to a stop and stays still: automatic motion ends 5 s after the page
+         appears (WCAG 2.2.2), with no control needed. 250 + 1200 + 3000 = 4450 ms, leaving margin for a late start. */
       app-vinyl-record {
         animation:
           roll 1200ms 250ms var(--motion-ease) backwards,
-          turn 12s 1450ms linear infinite;
+          turn 3000ms 1450ms ease-out forwards;
       }
     }
     @keyframes settle {
@@ -108,7 +109,7 @@ import { VinylRecord } from './vinyl-record';
     }
     @keyframes turn {
       to {
-        rotate: 360deg;
+        rotate: 50deg;
       }
     }
   `,

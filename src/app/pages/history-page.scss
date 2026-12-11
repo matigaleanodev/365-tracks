@@ -17,6 +17,9 @@
   height: 2.3rem;
   translate: 0.4rem 0;
   border-radius: 50%;
+  // On the dark page the graphite disc is close to the background: a hairline of the existing
+  // rule color gives its edge back. The light theme already has contrast and gets none.
+  box-shadow: 0 0 0 1px light-dark(transparent, var(--night-rule));
   pointer-events: none;
 }
 .row-record svg {
